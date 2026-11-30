@@ -69,6 +69,20 @@
 
 ## 🚀 快速开始
 
+### 用 Gemini 一键导入到 Antigravity
+
+在 **Antigravity IDE 的 Agent 聊天**中选 Gemini，复制并发送下面的提示词。使用能运行本机命令的会话，出现权限提示时按需批准。
+
+```text
+请在这台电脑的 Antigravity IDE 中安装完整的 EasyGit 插件（含 Git 看板、Python Sidecar、规则和 Skills）。源码：https://github.com/LLucas88/antigravity-easygit.git
+
+1. 检查本机系统、Git 和 Python 3.9+。把仓库克隆到新的临时目录，不要改动当前项目。
+2. 检查仓库的安装脚本。macOS 在源码目录运行 bash install.sh；Windows 10/11 在 PowerShell 运行 .\install.ps1。按正常权限流程执行，若需要审批、缺少依赖或会覆盖已有 EasyGit 安装，先告诉我。
+3. 核对 EasyGit 已写入 Antigravity 的用户插件目录，并确认 Sidecar 使用的 Python 和 server.py 路径都存在。告诉我如何在 Customizations → Plugins 确认启用、从侧栏打开看板。若无法验证 IDE 界面，请区分“文件已安装”和“插件已加载”。不要自动运行 onboard-repo。
+```
+
+### 手动安装
+
 准备 **macOS 或 Windows 10/11、Google Antigravity、Git 和 Python 3.9+**。插件 Sidecar 使用 Python 标准库，无需安装 Node.js 或 pip 依赖。
 
 **macOS / Linux**

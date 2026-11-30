@@ -69,6 +69,20 @@ When you work across several Git repositories, you need to know which project is
 
 ## Quick start
 
+### Install in Antigravity with one Gemini prompt
+
+Open **Agent chat in Antigravity IDE**, select Gemini, then copy and send the prompt below. Use a session that can run commands on your machine and approve any installation prompts as needed.
+
+```text
+Install the full EasyGit plugin in Antigravity IDE on this computer, including its Git board, Python sidecar, rules, and skills. Source: https://github.com/LLucas88/antigravity-easygit.git
+
+1. Check the local OS, Git, and Python 3.9+. Clone the repo into a fresh temporary directory without changing my current project.
+2. Review the repository's installer. From the cloned directory, run bash install.sh on macOS or .\install.ps1 in PowerShell on Windows 10/11. Follow normal permission controls. Stop and tell me if approval is needed, a dependency is missing, or an existing EasyGit installation would be overwritten.
+3. Verify the plugin files are in Antigravity's user plugin directory and that the configured Python and server.py paths both exist. Tell me how to confirm EasyGit is enabled under Customizations → Plugins and open the board from the sidebar. If you cannot verify the IDE, distinguish “files installed” from “plugin loaded.” Do not run onboard-repo automatically.
+```
+
+### Manual installation
+
 You need **macOS or Windows 10/11, Google Antigravity, Git, and Python 3.9+**. The sidecar uses Python's standard library. No Node.js or pip packages are required.
 
 **macOS / Linux**
