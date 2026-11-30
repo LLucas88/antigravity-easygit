@@ -1,0 +1,28 @@
+{
+  "command": "/usr/bin/python3",
+  "args": [
+    "__PLUGIN_ROOT__/sidecars/repo_board/server.py"
+  ],
+  "restart_policy": "always",
+  "display_name": "EasyGit",
+  "description": "在侧边栏与副面板展示正在开发的本地项目仓库、当前版本号、Git 分支状态与改动热力图，并提供安全的本地升版、Tag 管理与变更日志查看。",
+  "has_web_ui": true,
+  "agent_permissions": {
+    "allows_user_interactions": true
+  },
+  "ui_config": {
+    "display_name": "EasyGit",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "EasyGit"
+      },
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_SIDEBAR",
+        "title": "EasyGit"
+      }
+    ]
+  }
+}
