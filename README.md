@@ -15,7 +15,7 @@
 
 **简体中文** · [English](./README.en.md)
 
-[界面截图](#screenshots) · [核心功能](#features) · [研发 Skills](#skills) · [快速开始](#quick-start) · [系统架构](#architecture) · [安全边界](#safety)
+[界面截图](#screenshots) · [核心功能](#features) · [研发 Skills](#skills) · [一键安装](#quick-start) · [系统架构](#architecture) · [安全边界](#safety)
 
 </div>
 
@@ -67,31 +67,58 @@
 
 <a name="quick-start"></a>
 
-## 🚀 快速开始
+## 🚀 一键安装
 
-准备 **macOS 或 Windows 10/11、Google Antigravity、Git 和 Python 3.9+**。插件 Sidecar 使用 Python 标准库，无需安装 Node.js 或 pip 依赖。
+| 客户端 | 安装内容 |
+| --- | --- |
+| Antigravity IDE | 完整 EasyGit 插件：多仓库看板、Python Sidecar、规则和四个 Skills |
+| Claude Code / Codex | 四个研发 Skills；不包含 Antigravity 看板、Sidecar 或全局规则 |
 
-**macOS / Linux**
+### Antigravity IDE：安装完整插件
+
+准备 Antigravity IDE、Git 和 Python 3.9+。插件不需要 Node.js 或 pip 依赖。在一个没有 `antigravity-easygit` 子目录的位置，复制对应系统的一条命令：
+
+**macOS（终端）**
 
 ```bash
-git clone https://github.com/LLucas88/antigravity-easygit.git
-cd antigravity-easygit
-bash install.sh
+git clone --depth 1 https://github.com/LLucas88/antigravity-easygit.git && bash antigravity-easygit/install.sh
 ```
 
-**Windows (PowerShell)**
+**Windows 10/11（PowerShell）**
 
 ```powershell
-git clone https://github.com/LLucas88/antigravity-easygit.git
-cd antigravity-easygit
-powershell -ExecutionPolicy Bypass -File .\install.ps1
+git clone --depth 1 https://github.com/LLucas88/antigravity-easygit.git; if ($LASTEXITCODE -eq 0) { & .\antigravity-easygit\install.ps1 }
 ```
 
-1. 在 Antigravity 的 **Customizations → Plugins** 确认 EasyGit 已启用。
-2. 从左侧 **EasyGit** 入口或副面板的 **+** 菜单打开看板，导入一个本地仓库。
-3. 在仓库对话里运行 `onboard-repo`，检查生成的项目说明与本地忽略项。
+已克隆仓库的话，进入仓库目录后直接运行 `bash install.sh`（macOS）或 `.\install.ps1`（Windows）。脚本会安装或更新 `~/.gemini/config/plugins/easygit`（Windows：`%USERPROFILE%\.gemini\config\plugins\easygit`），并为 Sidecar 写入本机 Python 路径；更新会替换 EasyGit 自带的资源、规则、Skills 和 Sidecar。若 PowerShell 策略阻止脚本，按设备的管理策略处理。
 
-安装脚本将插件复制到 `~/.gemini/config/plugins/easygit`（Windows 为 `%USERPROFILE%\.gemini\config\plugins\easygit`），并将 Sidecar 的启动命令和脚本路径改为本机位置。
+安装后，在 Antigravity IDE 的 **Customizations → Plugins** 确认 EasyGit 已启用，再从左侧 **EasyGit** 或副面板的 **+** 打开看板，导入本地仓库。[Antigravity IDE 插件文档](https://antigravity.google/docs/plugins?tab=ide)
+
+### Claude Code / Codex：直接从 GitHub 导入 Skills
+
+需要支持 `gh skill` 的新版 [GitHub CLI](https://cli.github.com/manual/gh_skill_install)（已验证 v2.106.0）。在本机终端复制对应的一条命令，无需先克隆仓库。
+
+**Claude Code**
+
+```bash
+gh skill install LLucas88/antigravity-easygit --all --agent claude-code --scope user
+```
+
+**Codex**
+
+```bash
+gh skill install LLucas88/antigravity-easygit --all --agent codex --scope user
+```
+
+两条命令分别安装到 `~/.claude/skills/` 和 `~/.agents/skills/`。若只想安装到当前项目，在项目的 Git 仓库根目录运行，并把 `--scope user` 改为 `--scope project`。安装后打开新会话：Claude Code 可用 `/onboard-repo`，Codex 可用 `$onboard-repo`。首次使用此 Skill 前，先确认允许它在当前仓库写入本地接入规则。[Claude Code Skills](https://code.claude.com/docs/en/skills) · [Codex Skills](https://developers.openai.com/codex/skills)
+
+Claude 网页聊天不是 Claude Code：网页版需要把单个 Skill 目录打包为 ZIP，再到 Skills 设置手动上传；这不会接入本机的 EasyGit 看板。[Claude 自定义 Skills 文档](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+
+### 也可以把这句话发给本地 Agent
+
+```text
+请从 https://github.com/LLucas88/antigravity-easygit 安装 EasyGit。先确认你运行在本机的哪个客户端和操作系统，再使用 README「一键安装」中对应的命令。Antigravity IDE 安装完整插件，Claude Code 或 Codex 只导入四个 Skills。不要跳过安装审批、覆盖同名 Skills 或自动执行项目接入。安装后列出安装位置和验证结果。
+```
 
 <a name="architecture"></a>
 
