@@ -21,6 +21,8 @@
 
 ---
 
+![EasyGit for Antigravity 项目封面](./docs/images/easygit-banner.png)
+
 <a name="screenshots"></a>
 
 ## 界面截图
