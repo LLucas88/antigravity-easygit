@@ -14,11 +14,29 @@
 
 **简体中文** · [English](./README.en.md)
 
-[核心功能](#features) · [研发 Skills](#skills) · [快速开始](#quick-start) · [系统架构](#architecture) · [安全边界](#safety)
+[界面截图](#screenshots) · [核心功能](#features) · [研发 Skills](#skills) · [快速开始](#quick-start) · [系统架构](#architecture) · [安全边界](#safety)
 
 </div>
 
 ---
+
+<a name="screenshots"></a>
+
+## 界面截图
+
+*Antigravity macOS 实机截图，已遮盖本机路径和私有工作区信息。*
+
+**多仓库看板：导入、搜索与状态概览**
+
+![多仓库看板：导入、搜索与状态概览](./assets/screenshots/repository-board.png)
+
+**分支与活动：提交历史入口和改动热力图**
+
+![分支与活动：提交历史入口和改动热力图](./assets/screenshots/branches-and-activity.png)
+
+**版本管理：本地升版、Tag 与变更日志**
+
+![版本管理：本地升版、Tag 与变更日志](./assets/screenshots/versions-tags-changelog.png)
 
 ## 🎯 为什么用 EasyGit？
 
