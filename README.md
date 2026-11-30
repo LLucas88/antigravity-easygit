@@ -1,45 +1,67 @@
+<div align="center">
+
+<img src="./assets/icon.svg" width="88" alt="EasyGit">
+
 # EasyGit for Antigravity
 
-**EasyGit** 是一个面向多独立 Git 仓库（含团队/公司协作仓库）的纯本地 **Google Antigravity** 插件：将**全局工程规范与团队防污染规则**、**4 个全流程研发 Skill** 与**侧边栏 / 副面板可视化看板（Sidecar UI）**打包在一起，零第三方运行时依赖，支持 **macOS 与 Windows**，开箱即用。
+**面向 Google Antigravity 的 macOS / Windows 多仓库 Git 看板与研发工具包**
 
-## 核心能力
+*在一个面板里找对仓库、看清分支和改动，再带着项目上下文开启 Agent 对话。*
 
-### 1. EasyGit 侧边栏与副面板看板
-- **一键导入 Git 仓库**：置顶导入卡片支持系统原生目录选择弹窗（macOS Finder / Windows 文件夹选择器，支持单仓、锚点目录或父目录）、一键扫描本机常见开发目录批量导入，或粘贴本地路径 / 远程 Git URL 克隆并纳管。
-- **自动感知当前工作区**：自动记录 Antigravity 打开的项目仓库，支持读取锚点工作区（如根目录 `AGENTS.md` 指向的真实仓库，兼容 POSIX 与 Windows 盘符路径）。
-- **多生态版本号识别与安全升版**：自动识别 `package.json`、`plugin.json`、`pyproject.toml`、`Cargo.toml`、`pubspec.yaml`、`VERSION` 及 Git SemVer Tag；支持 `Patch` / `Minor` / `Major` / 自定义 SemVer 本地修改与创建本地 annotated Tag（**严禁自动 `git commit` 或 `git push`**）。
-- **Git 分支概览与一键新建对话**：同时列出本地与远程跟踪分支（过滤 `*/HEAD`），支持按分支查看提交记录；每行提供 **`新建对话`** 按钮（已绑定 Antigravity 左侧项目直接在该项目下创建对话，未绑定则自动复制路径引导添加）。
-- **双栏改动热力图**：宽屏自适应左右双栏布局，按分支统计每日已提交文件变更与工作区未提交文件修改，展示代码行增删（`+ins / -del`）、活跃/连续天数与单日明细。
+[![macOS](https://img.shields.io/badge/macOS-supported-363A43?logo=apple)](#quick-start)
+[![Windows](https://img.shields.io/badge/Windows-supported-0078D6?logo=windows)](#quick-start)
+[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python)](#quick-start)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-### 2. 全局规范与 4 个研发流程 Skill
-- **全局规范（`rules/AGENTS.md`）**：
-  - 严格 Git 边界：默认只改代码与跑本地校验，不自动 commit/push/切分支，严禁破坏性操作。
-  - 团队仓库防污染：本地生成的 `AGENTS.md` / `.agents/` 写入 `.git/info/exclude` 本地忽略，严禁改动受追踪的 `.gitignore`。
-  - 敏感信息保护与标准严谨验收：复杂任务方案先行、最小 Diff、实测汇报。
-- **4 个工作流 Skill**：
-  1. `onboard-repo`：通用技术栈探测、生成精炼仓库规则、幂等配置 `.git/info/exclude` 隔离并验证 `git status` 干净。
-  2. `feature-dev`：需求澄清 → 只读调研 → 方案先行 → 最小 Diff 实现 → 本地验证。
-  3. `bug-investigate`：现象收集 → 复现与证据采集 → 假设证伪定位根因 → 最小修复与回归验证。
-  4. `pre-commit-check`：提交前核查 Git 卫生、敏感信息、调试残留、Diff 质量与本地校验。
+**简体中文** · [English](./README.en.md)
 
-## 环境要求
+[核心功能](#features) · [研发 Skills](#skills) · [快速开始](#quick-start) · [系统架构](#architecture) · [安全边界](#safety)
 
-- **macOS** 或 **Windows 10/11**（目录选择器与剪贴板分别适配 macOS `osascript`/`pbcopy` 与 Windows PowerShell `FolderBrowserDialog`/`Set-Clipboard`）
-- **Python 3.9+**（仅使用 Python 标准库，无需 `pip` 或 `Node.js`）
-- **Git** 与 **Google Antigravity**
+</div>
 
-## 快速安装
+---
 
-### macOS / Linux
+## 🎯 为什么用 EasyGit？
+
+同时维护多个独立仓库时，开发前先得确认三件事：**当前是哪个项目、改动在哪条分支、这个仓库有哪些约定。** EasyGit 把仓库状态放进 Antigravity 的侧边栏和副面板，再用四个研发 Skill 把接入项目、实现需求、排查问题和提交前检查串起来。
+
+<a name="features"></a>
+
+## ✨ 核心功能
+
+| 能力 | 怎么用 | 使用边界 |
+| --- | --- | --- |
+| **多仓库管理** | 选一个本地仓库或父目录、扫描常用开发目录，或粘贴远程 Git URL 克隆。看板也能识别当前工作区及其 `AGENTS.md` 指向的仓库。 | 从看板移除只取消纳管，不会删除仓库文件。 |
+| **分支与提交记录** | 查看本地分支和远程跟踪分支，按分支浏览提交；在已绑定的 Antigravity 项目下，从分支行发起新对话。未绑定时，面板可复制路径并提示添加项目。 | 看板显示的是本机已知的远程跟踪分支；发起对话不切换 Git 分支。 |
+| **改动热力图** | 查看提交历史与未提交的工作区修改，了解每日文件变更、增删行和活跃天数；宽屏可并排查看。 | 热力图显示变更量，不用于衡量代码质量。 |
+| **本地版本与 Tag** | 读取 `package.json`、`plugin.json`、`pyproject.toml`、`Cargo.toml`、`pubspec.yaml`、`VERSION` 和 Git SemVer Tag。可按 Patch、Minor、Major 或自定义版本更新所选清单，也可单独创建本地附注 Tag。 | 升版不自动提交。Tag 指向当前 `HEAD`，不会包含尚未提交的版本文件改动，也不会自动推到远端。 |
+
+<a name="skills"></a>
+
+## 🧩 四个研发 Skills
+
+| Skill | 什么时候用 | 重点 |
+| --- | --- | --- |
+| [`onboard-repo`](./skills/onboard-repo/SKILL.md) | 首次接入仓库 | 识别技术栈和校验命令，生成或补充本地说明，将本地 Agent 配置加入 `.git/info/exclude`，检查是否误入待提交变更。 |
+| [`feature-dev`](./skills/feature-dev/SKILL.md) | 开发功能 | 先确认范围和验收要求，再用最小改动实现并运行项目校验。 |
+| [`bug-investigate`](./skills/bug-investigate/SKILL.md) | 排查问题 | 从复现和证据开始，定位根因后做最小修复与回归验证。 |
+| [`pre-commit-check`](./skills/pre-commit-check/SKILL.md) | 提交前 | 检查 Diff、敏感信息、调试残留和验证结果，由你决定是否提交。 |
+
+<a name="quick-start"></a>
+
+## 🚀 快速开始
+
+准备 **macOS 或 Windows 10/11、Google Antigravity、Git 和 Python 3.9+**。插件 Sidecar 使用 Python 标准库，无需安装 Node.js 或 pip 依赖。
+
+**macOS / Linux**
 
 ```bash
 git clone https://github.com/LLucas88/antigravity-easygit.git
 cd antigravity-easygit
-chmod +x install.sh
-./install.sh
+bash install.sh
 ```
 
-### Windows (PowerShell)
+**Windows (PowerShell)**
 
 ```powershell
 git clone https://github.com/LLucas88/antigravity-easygit.git
@@ -47,14 +69,42 @@ cd antigravity-easygit
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-安装脚本会自动把插件安装到 `~/.gemini/config/plugins/easygit`（Windows 为 `%USERPROFILE%\.gemini\config\plugins\easygit`），并将 `sidecar.json` 中的 Python 路径与入口脚本配置为本机绝对路径。安装后可在 Antigravity 左侧 **EasyGit** 入口直接打开面板。
+1. 在 Antigravity 的 **Customizations → Plugins** 确认 EasyGit 已启用。
+2. 从左侧 **EasyGit** 入口或副面板的 **+** 菜单打开看板，导入一个本地仓库。
+3. 在仓库对话里运行 `onboard-repo`，检查生成的项目说明与本地忽略项。
 
-## 安全与隐私边界
+安装脚本将插件复制到 `~/.gemini/config/plugins/easygit`（Windows 为 `%USERPROFILE%\.gemini\config\plugins\easygit`），并将 Sidecar 的启动命令和脚本路径改为本机位置。
 
-- 看板本地状态保存在插件目录 `.state/repos.json`（已被 `.gitignore` 忽略）。
-- 所有 Git 写操作严格限制在本地版本文件修改与本地 annotated Tag 创建，**绝不执行 `git commit`、`git push`、`git checkout` 或任何破坏性清理命令**。
-- 所有 `POST` 本地接口均校验 Antigravity 注入的 `X-Sidecar-Token`。
+<a name="architecture"></a>
 
-## License
+## 🏗️ 系统架构
 
-[MIT](./LICENSE)
+```text
+Google Antigravity
+  ├─ 侧边栏 / 副面板 → HTML、CSS、JavaScript → 本机 Python Sidecar
+  │                                          ├─ Git CLI：状态、分支、提交、Tag
+  │                                          └─ 本地状态：.state/repos.json
+  └─ Agent 对话 → 全局工程规则 + 4 个研发 Skills
+```
+
+- [`plugin.json`](./plugin.json) 定义插件身份与入口提示。
+- [`sidecar.json`](./sidecars/repo_board/sidecar.json) 注册面板入口与 Sidecar 进程；[看板前端](./sidecars/repo_board/static/) 通过本机 HTTP 与 [Python 服务](./sidecars/repo_board/server.py) 通信。
+- [`rules/AGENTS.md`](./rules/AGENTS.md) 定义团队仓库的默认操作边界，`skills/` 存放各研发流程说明。规则和 Skill 用于指导 Agent，与看板独立。
+
+<a name="safety"></a>
+
+## 🔒 安全与隐私
+
+- **本地看板。** Sidecar 监听 `127.0.0.1`；默认在插件目录的 `.state/repos.json` 保存看板状态。若配置了 Sidecar 令牌，写请求会校验令牌。克隆远程仓库仍需网络和相应的 Git 凭据。
+- **共享仓库。** 对本地生成且未被追踪的 Agent 配置，接入流程使用 `.git/info/exclude`，不改团队追踪的 `.gitignore`。已被 Git 追踪的文件不会因此变成忽略项。
+- **Git 写入边界。** 看板不执行 commit、push 或分支切换。全局规则也要求 Agent 默认不执行这些操作；本地升版和创建附注 Tag 是面板内单独发起的操作。
+
+## 🤝 反馈与许可证
+
+遇到问题请在 [Issues](https://github.com/LLucas88/antigravity-easygit/issues) 附上操作系统（macOS / Windows）、Antigravity 与 EasyGit 版本、复现步骤和预期结果。分享日志前请去掉令牌、私有路径和仓库信息。项目采用 [MIT License](./LICENSE)。
+
+<div align="center">
+
+[快速安装](#quick-start) · [反馈问题](https://github.com/LLucas88/antigravity-easygit/issues)
+
+</div>
