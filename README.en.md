@@ -15,11 +15,29 @@
 
 [简体中文](./README.md) · **English**
 
-[Features](#features) · [Skills](#skills) · [Quick start](#quick-start) · [Architecture](#architecture) · [Safety](#safety)
+[Screenshots](#screenshots) · [Features](#features) · [Skills](#skills) · [Quick start](#quick-start) · [Architecture](#architecture) · [Safety](#safety)
 
 </div>
 
 ---
+
+<a name="screenshots"></a>
+
+## Screenshots
+
+*Screenshots from Antigravity on macOS. Local paths and private workspace details are masked.*
+
+**Repository board: import, search, and repository status**
+
+![Repository board: import, search, and repository status](./assets/screenshots/repository-board.png)
+
+**Branches and activity: commit history and the change heatmap**
+
+![Branches and activity: commit history and the change heatmap](./assets/screenshots/branches-and-activity.png)
+
+**Version management: local version bumps, tags, and changelog**
+
+![Version management: local version bumps, tags, and changelog](./assets/screenshots/versions-tags-changelog.png)
 
 ## Why EasyGit?
 
