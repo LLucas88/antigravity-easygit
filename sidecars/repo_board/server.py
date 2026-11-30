@@ -6,6 +6,7 @@ import hmac
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -68,6 +69,12 @@ def get_state_file() -> str:
     return os.environ.get("LOCAL_DEV_KIT_STATE_FILE") or DEFAULT_STATE_FILE
 
 
+def _subprocess_kwargs() -> Dict[str, Any]:
+    if sys.platform == "win32":
+        return {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0)}
+    return {}
+
+
 def run_git(repo_dir: str, args: List[str], timeout: int = GIT_TIMEOUT_SECONDS) -> Tuple[int, str, str]:
     try:
         proc = subprocess.run(
@@ -75,12 +82,25 @@ def run_git(repo_dir: str, args: List[str], timeout: int = GIT_TIMEOUT_SECONDS) 
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             shell=False,
+            **_subprocess_kwargs(),
         )
         return proc.returncode, proc.stdout, proc.stderr
     except (subprocess.TimeoutExpired, OSError) as exc:
         return 1, "", str(exc)
+
+
+def parse_file_uri_path(raw: str) -> str:
+    parsed = urlparse(raw)
+    path_part = unquote(parsed.path or "")
+    if parsed.netloc and parsed.netloc.lower() != "localhost":
+        path_part = f"//{parsed.netloc}{path_part}"
+    elif re.match(r"^/[A-Za-z]:[\\/]", path_part):
+        path_part = path_part[1:]
+    return path_part
 
 
 def decode_dir_path(raw: Optional[str]) -> Optional[str]:
@@ -90,8 +110,7 @@ def decode_dir_path(raw: Optional[str]) -> Optional[str]:
     if not text:
         return None
     if text.startswith("file://"):
-        parsed = urlparse(text)
-        text = unquote(parsed.path or "")
+        text = parse_file_uri_path(text)
     text = os.path.expanduser(text)
     if not text:
         return None
@@ -133,7 +152,7 @@ def extract_repos_from_anchor_md(dir_path: str) -> List[str]:
                 content = fh.read()
         except OSError:
             continue
-        for m in re.finditer(r"`((?:/|~/)[^`\r\n]+)`", content):
+        for m in re.finditer(r"`((?:/|~/|[A-Za-z]:[\\/])[^`\r\n]+)`", content):
             candidate = m.group(1).strip()
             repo_root = normalize_workspace_path(candidate)
             if repo_root and repo_root not in seen and has_git_commits(repo_root):
@@ -165,6 +184,15 @@ HOME_SKIP_ANCHOR_DIRS = {
     "Public",
     "Desktop",
     "Documents",
+    "AppData",
+    "Contacts",
+    "Favorites",
+    "Links",
+    "OneDrive",
+    "Saved Games",
+    "Searches",
+    "Videos",
+    "3D Objects",
 }
 
 
@@ -367,18 +395,101 @@ def copy_to_clipboard(text: str) -> bool:
     if not text:
         return False
     try:
+        if sys.platform == "darwin":
+            cmd = ["/usr/bin/pbcopy"]
+        elif sys.platform == "win32":
+            ps_bin = shutil.which("powershell") or "powershell"
+            cmd = [
+                ps_bin,
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                "[Console]::InputEncoding = [System.Text.Encoding]::UTF8; $t = [Console]::In.ReadToEnd(); Set-Clipboard -Value $t",
+            ]
+        else:
+            if shutil.which("wl-copy"):
+                cmd = ["wl-copy"]
+            elif shutil.which("xclip"):
+                cmd = ["xclip", "-selection", "clipboard"]
+            elif shutil.which("xsel"):
+                cmd = ["xsel", "--clipboard", "--input"]
+            else:
+                return False
+
         proc = subprocess.run(
-            ["/usr/bin/pbcopy"],
+            cmd,
             input=text,
             text=True,
+            encoding="utf-8",
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            timeout=3,
+            timeout=4,
             shell=False,
+            **_subprocess_kwargs(),
         )
         return proc.returncode == 0
     except (subprocess.TimeoutExpired, OSError):
         return False
+
+
+def pick_folder_dialog() -> Tuple[str, Optional[str], Optional[str]]:
+    if sys.platform == "darwin":
+        try:
+            proc = subprocess.run(
+                [
+                    "/usr/bin/osascript",
+                    "-e",
+                    'POSIX path of (choose folder with prompt "选择要导入的本地 Git 仓库或项目父目录")',
+                ],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=120,
+                shell=False,
+            )
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            return "error", None, f"打开目录选择器失败: {exc}"
+        if proc.returncode != 0:
+            err_txt = proc.stderr.strip()
+            if "User canceled" in err_txt or "-128" in err_txt:
+                return "canceled", None, None
+            return "error", None, f"目录选择失败: {err_txt or '未知错误'}"
+        return "ok", proc.stdout.strip(), None
+
+    if sys.platform == "win32":
+        ps_bin = shutil.which("powershell") or "powershell"
+        ps_script = (
+            "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; "
+            "Add-Type -AssemblyName System.Windows.Forms; "
+            "$d = New-Object System.Windows.Forms.FolderBrowserDialog; "
+            "$d.Description = '选择要导入的本地 Git 仓库或项目父目录'; "
+            "if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { "
+            "Write-Output $d.SelectedPath } else { exit 2 }"
+        )
+        try:
+            proc = subprocess.run(
+                [ps_bin, "-NoProfile", "-STA", "-Command", ps_script],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=120,
+                shell=False,
+                **_subprocess_kwargs(),
+            )
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            return "error", None, f"打开目录选择器失败: {exc}"
+        if proc.returncode == 2:
+            return "canceled", None, None
+        if proc.returncode != 0:
+            err_txt = proc.stderr.strip()
+            return "error", None, f"目录选择失败: {err_txt or '未知错误'}"
+        return "ok", proc.stdout.strip(), None
+
+    return "error", None, "当前系统暂不支持原生目录选择弹窗，请直接粘贴本地路径导入"
 
 
 def scan_git_repos(root_dir: str, max_depth: int = 2) -> List[str]:
@@ -1563,32 +1674,14 @@ class RepoBoardHandler(BaseHTTPRequestHandler):
             return
 
         if pathname == "/api/repos/pick":
-            try:
-                proc = subprocess.run(
-                    [
-                        "/usr/bin/osascript",
-                        "-e",
-                        'POSIX path of (choose folder with prompt "选择要导入的本地 Git 仓库或项目父目录")',
-                    ],
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE,
-                    text=True,
-                    timeout=120,
-                    shell=False,
-                )
-            except (subprocess.TimeoutExpired, OSError) as exc:
-                self._send_json(500, {"ok": False, "error": f"打开目录选择器失败: {exc}"})
+            status_kind, chosen, err_msg = pick_folder_dialog()
+            if status_kind == "canceled":
+                self._send_json(200, {"ok": True, "canceled": True})
+                return
+            if status_kind != "ok" or not chosen:
+                self._send_json(500, {"ok": False, "error": err_msg or "目录选择失败"})
                 return
 
-            if proc.returncode != 0:
-                err_txt = proc.stderr.strip()
-                if "User canceled" in err_txt or "-128" in err_txt:
-                    self._send_json(200, {"ok": True, "canceled": True})
-                    return
-                self._send_json(500, {"ok": False, "error": f"目录选择失败: {err_txt or '未知错误'}"})
-                return
-
-            chosen = proc.stdout.strip()
             resolved = resolve_workspace_repos(chosen)
             if not resolved:
                 self._send_json(400, {"ok": False, "error": f"所选目录下未找到 Git 仓库: {chosen}"})
@@ -1682,8 +1775,11 @@ class RepoBoardHandler(BaseHTTPRequestHandler):
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,
                     text=True,
+                    encoding="utf-8",
+                    errors="replace",
                     timeout=90,
                     shell=False,
+                    **_subprocess_kwargs(),
                 )
             except (subprocess.TimeoutExpired, OSError) as exc:
                 self._send_json(500, {"ok": False, "error": f"克隆仓库失败: {exc}"})
