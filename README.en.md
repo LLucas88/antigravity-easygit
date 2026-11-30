@@ -15,7 +15,7 @@
 
 [简体中文](./README.md) · **English**
 
-[Screenshots](#screenshots) · [Features](#features) · [Skills](#skills) · [Install](#quick-start) · [Architecture](#architecture) · [Safety](#safety)
+[Screenshots](#screenshots) · [Features](#features) · [Skills](#skills) · [Quick start](#quick-start) · [Architecture](#architecture) · [Safety](#safety)
 
 </div>
 
@@ -67,58 +67,45 @@ When you work across several Git repositories, you need to know which project is
 
 <a name="quick-start"></a>
 
-## One-command install
+## Quick start
 
-| Client | What you get |
-| --- | --- |
-| Antigravity IDE | The full EasyGit plugin: multi-repository board, Python sidecar, rules, and four skills |
-| Claude Code / Codex | Four development skills, without the Antigravity board, sidecar, or global rules |
+### Install in Antigravity with one Gemini prompt
 
-### Antigravity IDE: install the full plugin
-
-You need Antigravity IDE, Git, and Python 3.9+. No Node.js or pip packages are required. Run the command for your OS from a directory that does not already contain an `antigravity-easygit` folder.
-
-**macOS (Terminal)**
-
-```bash
-git clone --depth 1 https://github.com/LLucas88/antigravity-easygit.git && bash antigravity-easygit/install.sh
-```
-
-**Windows 10/11 (PowerShell)**
-
-```powershell
-git clone --depth 1 https://github.com/LLucas88/antigravity-easygit.git; if ($LASTEXITCODE -eq 0) { & .\antigravity-easygit\install.ps1 }
-```
-
-If you already cloned the repo, run `bash install.sh` (macOS) or `.\install.ps1` (Windows) from its root. The script installs or updates EasyGit under `~/.gemini/config/plugins/easygit` (Windows: `%USERPROFILE%\.gemini\config\plugins\easygit`) and configures the sidecar to use your local Python. An update replaces EasyGit's bundled assets, rules, skills, and sidecar. If PowerShell blocks the script, follow your device's policy.
-
-In Antigravity IDE, confirm EasyGit is enabled under **Customizations → Plugins**. Open the board from **EasyGit** in the sidebar or **+** in the auxiliary pane, then import a local repository. [Antigravity IDE plugin docs](https://antigravity.google/docs/plugins?tab=ide)
-
-### Claude Code / Codex: import skills straight from GitHub
-
-Use a recent version of the [GitHub CLI](https://cli.github.com/manual/gh_skill_install) that supports `gh skill` (verified with v2.106.0). Run the matching command in a local terminal. No clone is needed.
-
-**Claude Code**
-
-```bash
-gh skill install LLucas88/antigravity-easygit --all --agent claude-code --scope user
-```
-
-**Codex**
-
-```bash
-gh skill install LLucas88/antigravity-easygit --all --agent codex --scope user
-```
-
-The commands install to `~/.claude/skills/` and `~/.agents/skills/`, respectively. To install for one project instead, run the command from that Git repository's root and replace `--scope user` with `--scope project`. Start a new session after installing. Try `/onboard-repo` in Claude Code or `$onboard-repo` in Codex when you want to let the skill write local onboarding rules for the current repository. [Claude Code skills](https://code.claude.com/docs/en/skills) · [Codex skills](https://developers.openai.com/codex/skills)
-
-Claude web chat is not Claude Code. To try a skill there, ZIP its individual folder and upload it manually in Skills settings. This does not connect the web app to the local EasyGit board. [Claude custom skills docs](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
-
-### Or paste this into your local agent
+Open **Agent chat in Antigravity IDE**, select Gemini, then copy and send the prompt below. Use a session that can run commands on your machine and approve any installation prompts as needed.
 
 ```text
-Install EasyGit from https://github.com/LLucas88/antigravity-easygit. Identify the local client and OS first, then use the matching command under One-command install. Install the full plugin for Antigravity IDE or import the four skills for Claude Code or Codex. Do not bypass approvals, overwrite same-named skills, or run repository onboarding automatically. Report the install location and what you verified.
+Install the full EasyGit plugin in Antigravity IDE on this computer, including its Git board, Python sidecar, rules, and skills. Source: https://github.com/LLucas88/antigravity-easygit.git
+
+1. Check the local OS, Git, and Python 3.9+. Clone the repo into a fresh temporary directory without changing my current project.
+2. Review the repository's installer. From the cloned directory, run bash install.sh on macOS or .\install.ps1 in PowerShell on Windows 10/11. Follow normal permission controls. Stop and tell me if approval is needed, a dependency is missing, or an existing EasyGit installation would be overwritten.
+3. Verify the plugin files are in Antigravity's user plugin directory and that the configured Python and server.py paths both exist. Tell me how to confirm EasyGit is enabled under Customizations → Plugins and open the board from the sidebar. If you cannot verify the IDE, distinguish “files installed” from “plugin loaded.” Do not run onboard-repo automatically.
 ```
+
+### Manual installation
+
+You need **macOS or Windows 10/11, Google Antigravity, Git, and Python 3.9+**. The sidecar uses Python's standard library. No Node.js or pip packages are required.
+
+**macOS / Linux**
+
+```bash
+git clone https://github.com/LLucas88/antigravity-easygit.git
+cd antigravity-easygit
+bash install.sh
+```
+
+**Windows (PowerShell)**
+
+```powershell
+git clone https://github.com/LLucas88/antigravity-easygit.git
+cd antigravity-easygit
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+1. In **Customizations → Plugins**, confirm EasyGit is enabled.
+2. Open **EasyGit** from the sidebar or the auxiliary pane's **+** menu, then import a local repository.
+3. Run `onboard-repo` in a repository conversation and review the local instructions and excludes.
+
+The script installs the plugin under `~/.gemini/config/plugins/easygit` (or `%USERPROFILE%\.gemini\config\plugins\easygit` on Windows) and configures the sidecar to use the local Python executable and script path.
 
 <a name="architecture"></a>
 
