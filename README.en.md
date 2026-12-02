@@ -25,17 +25,17 @@
 
 ## Screenshots
 
-*Screenshots from Antigravity on macOS. Local paths and private workspace details are masked.*
+*Rendered screenshots from EasyGit v1.3.0 using isolated demo repositories.*
 
-**Repository board: import, search, and repository status**
+**Repository board: collapsible Import / Scan drawer (Local, GitHub, Path / URL) & responsive cards**
 
-![Repository board: import, search, and repository status](./assets/screenshots/repository-board.png)
+![Repository board: collapsible import drawer and repository status](./assets/screenshots/repository-board.png)
 
-**Branches and activity: commit history and the change heatmap**
+**Branches & heatmap: branch filter, SHA copy, and instant hover tooltip**
 
-![Branches and activity: commit history and the change heatmap](./assets/screenshots/branches-and-activity.png)
+![Branches and heatmap: branch filter and change heatmap tooltip](./assets/screenshots/branches-and-activity.png)
 
-**Version management: local version bumps, tags, and changelog**
+**Versions · Tags · Changelog: local version bumps, annotated tags, and release notes**
 
 ![Version management: local version bumps, tags, and changelog](./assets/screenshots/versions-tags-changelog.png)
 
@@ -49,10 +49,10 @@ When you work across several Git repositories, you need to know which project is
 
 | Feature | What you can do | What to know |
 | --- | --- | --- |
-| **Repository board** | Pick a repository or parent folder, scan common development directories, or clone a remote Git URL. EasyGit can recognize the current workspace, including repositories referenced by its `AGENTS.md`. | Removing an entry from the board does not delete repository files. |
-| **Branches and commits** | Browse local and remote-tracking branches, inspect commit history, and start a conversation from a branch row in a linked Antigravity project. If it is not linked, EasyGit can copy the path and show how to add it. | Remote-tracking branches reflect local Git state. Starting a conversation does not check out a branch. |
-| **Change heatmap** | See committed activity and uncommitted working-tree changes, including daily file counts, insertions, deletions, and active days. On wide screens, the views sit side by side. | Activity is a record of changes, not a measure of code quality. |
-| **Local versions and tags** | Read versions from `package.json`, `plugin.json`, `pyproject.toml`, `Cargo.toml`, `pubspec.yaml`, `VERSION`, and SemVer Git tags. Bump a selected manifest or create a local annotated tag as a separate action. | A bump does not commit. A tag points to the current `HEAD`, excludes uncommitted changes, and is not pushed automatically. |
+| **Repository board** | Open the collapsible **Import / Scan** drawer for **Local Scan** (common dev folders or folder picker), **GitHub Scan** (reusing local `gh` login when available, or username/org and an optional one-off token), or **Path / URL** import and cloning. EasyGit matches scanned GitHub repos against local clones and board entries, and recognizes the current workspace including repositories referenced by its `AGENTS.md`. | Removing an entry from the board does not delete repository files; an optional GitHub token is used in-memory only and never persisted to disk. |
+| **Branches and commits** | In **Branches & Heatmap**, filter local and remote-tracking branches by keyword, copy commit SHAs or repository paths in one click, and start a conversation from a branch row in a linked Antigravity project. If it is not linked, EasyGit can copy the path and show how to add it. | Remote-tracking branches reflect local Git state. Starting a conversation does not check out a branch. |
+| **Change heatmap** | Displayed right under branches to visualize committed activity and uncommitted working-tree changes. Hover any cell for an instant date, change count, and line diff tooltip, or click to inspect daily details; on wide screens, KPI insights sit side by side. | Activity is a record of changes, not a measure of code quality. |
+| **Local versions and tags** | In **Versions · Tags · Changelog**, read `package.json`, `plugin.json`, `pyproject.toml`, `Cargo.toml`, `pubspec.yaml`, `VERSION`, and SemVer Git tags. Bump a selected manifest, create a local annotated tag, and browse or copy Markdown changelogs. | A bump does not commit. A tag points to the current `HEAD`, excludes uncommitted changes, and is not pushed automatically. |
 
 <a name="skills"></a>
 

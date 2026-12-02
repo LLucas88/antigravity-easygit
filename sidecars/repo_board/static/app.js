@@ -4,12 +4,66 @@
   const token = params.get('token') || '';
   let currentWorkspace = params.get('workspace') || '';
 
+  const ICONS = {
+    brand:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="12" r="3"></circle><path d="M6 9v6"></path><path d="M8.5 7.5L15.5 11"></path></svg>',
+    gitBranch:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>',
+    refresh:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>',
+    plus:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+    search:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+    star:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>',
+    starFill:
+      '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>',
+    close:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
+    github:
+      '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>',
+    folder:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>',
+    lock:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
+    laptop:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="2" y1="20" x2="22" y2="20"></line></svg>',
+    link:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>',
+    check:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+    arrowLeft:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>',
+    copy:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+    tag:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>',
+    activity:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>',
+    history:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><line x1="1.05" y1="12" x2="7" y2="12"></line><line x1="17.01" y1="12" x2="22.96" y2="12"></line></svg>',
+    shield:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>',
+    chat:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>',
+    warn:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+  };
+
+  function icon(name, extraClass) {
+    const svg = ICONS[name] || '';
+    return `<span class="rv-icon ${extraClass || ''}" aria-hidden="true">${svg}</span>`;
+  }
+
   const state = {
     view: 'list', // 'list' | 'detail'
     repos: [],
     activeWorkspace: null,
     selectedPath: null,
     detail: null,
+    detailTab: 'branches', // 'branches' | 'release'
+    branchSearchQuery: '',
     changelog: null,
     selectedChangelogTag: 'unreleased',
     selectedChangelogBranch: '',
@@ -21,11 +75,23 @@
     hmScrollToEnd: true,
     searchQuery: '',
     filter: 'all', // 'all' | 'dirty' | 'pinned'
+    importDrawerOpen: false,
+    importTab: 'local', // 'local' | 'github' | 'url'
     quickImportInput: '',
     cloneTargetDir: '',
     defaultCloneDir: '',
     discoveredCandidates: null,
     discovering: false,
+    githubScanning: false,
+    githubRepos: null,
+    githubOwnerInput: '',
+    githubTokenInput: '',
+    githubShowTokenInput: false,
+    githubFilterText: '',
+    githubStatusFilter: 'all', // 'all' | 'remote' | 'cloned' | 'managed'
+    githubCloneProtocol: 'https', // 'https' | 'ssh'
+    githubAuthInfo: null,
+    githubCloningSlug: '',
     pickingFolder: false,
     cloning: false,
     newChatGuide: null,
@@ -34,12 +100,14 @@
     customVersionInput: '',
     tagNameInput: '',
     tagMessageInput: '',
+    copiedKey: '',
     loading: false,
     busyAction: false,
     toast: null,
   };
 
   let toastTimer = null;
+  let copyTimer = null;
   let loadedAssetVersion = null;
 
   function checkAssetVersion(ver) {
@@ -114,11 +182,26 @@
     const level = kind || 'success';
     state.toast = { message, kind: level };
     render();
-    const duration = level === 'warning' || level === 'error' ? 5500 : 3500;
+    const duration = level === 'warning' || level === 'error' ? 5500 : 3200;
     toastTimer = setTimeout(() => {
       state.toast = null;
       render();
     }, duration);
+  }
+
+  function markCopied(key) {
+    if (copyTimer) {
+      clearTimeout(copyTimer);
+      copyTimer = null;
+    }
+    state.copiedKey = key;
+    render();
+    copyTimer = setTimeout(() => {
+      if (state.copiedKey === key) {
+        state.copiedKey = '';
+        render();
+      }
+    }, 1500);
   }
 
   function buildHeaders(extra) {
@@ -207,6 +290,8 @@
         state.selectedChangelogTag = 'unreleased';
         state.selectedChangelogBranch = '';
         state.branchTab = 'all';
+        state.branchSearchQuery = '';
+        state.detailTab = 'branches';
         const localBranches = (repo.branches && repo.branches.local) || [];
         const hasCurrentLocal = localBranches.some((b) => b.name === repo.branch);
         state.heatmapBranch = hasCurrentLocal ? repo.branch : 'HEAD';
@@ -344,6 +429,125 @@
     }
   }
 
+  async function handleGithubScan() {
+    if (state.busyAction || state.githubScanning) return;
+    state.importDrawerOpen = true;
+    state.importTab = 'github';
+    state.githubScanning = true;
+    state.busyAction = true;
+    render();
+    try {
+      const res = await apiFetch('/api/repos/github-scan', {
+        method: 'POST',
+        headers: buildHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          owner: state.githubOwnerInput.trim(),
+          token: state.githubTokenInput.trim(),
+          targetDir: state.cloneTargetDir.trim() || state.defaultCloneDir || '',
+        }),
+      });
+      if (res.defaultCloneDir) state.defaultCloneDir = res.defaultCloneDir;
+      state.githubAuthInfo = {
+        authMode: res.authMode || 'none',
+        needsInput: Boolean(res.needsInput),
+        ghInstalled: Boolean(res.ghInstalled),
+        ghAuthenticated: Boolean(res.ghAuthenticated),
+        viewer: res.viewer || '',
+        owner: res.owner || '',
+        hint: res.hint || '',
+      };
+      if (res.needsInput) {
+        state.githubRepos = null;
+        state.githubShowTokenInput = true;
+      } else {
+        state.githubRepos = Array.isArray(res.repos) ? res.repos : [];
+        if (state.githubRepos.length === 0) {
+          showToast('未在当前 GitHub 范围下发现仓库', 'warning');
+        }
+      }
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      state.githubScanning = false;
+      state.busyAction = false;
+      render();
+    }
+  }
+
+  async function handleImportGithubLocal(paths) {
+    if (!Array.isArray(paths) || paths.length === 0 || state.busyAction) return;
+    state.busyAction = true;
+    render();
+    try {
+      const res = await apiFetch('/api/repos/import-batch', {
+        method: 'POST',
+        headers: buildHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ paths }),
+      });
+      const pathSet = new Set(paths);
+      if (Array.isArray(state.githubRepos)) {
+        state.githubRepos = state.githubRepos.map((item) =>
+          item.localPath && pathSet.has(item.localPath)
+            ? Object.assign({}, item, { localStatus: 'managed' })
+            : item
+        );
+      }
+      showToast(`已成功导入 ${res.imported} 个本地仓库到看板`, 'success');
+      await loadRepos(true);
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      state.busyAction = false;
+      render();
+    }
+  }
+
+  async function handleCloneGithubRepo(fullName) {
+    if (!fullName || state.busyAction || !Array.isArray(state.githubRepos)) return;
+    const item = state.githubRepos.find((r) => r.fullName === fullName);
+    if (!item) return;
+    const cloneUrl =
+      state.githubCloneProtocol === 'ssh'
+        ? item.sshUrl || item.cloneUrl
+        : item.cloneUrl || item.sshUrl;
+    if (!cloneUrl) {
+      showToast('缺少可用的 Git 克隆地址', 'error');
+      return;
+    }
+
+    state.githubCloningSlug = fullName;
+    state.busyAction = true;
+    render();
+    try {
+      const res = await apiFetch('/api/repos/clone', {
+        method: 'POST',
+        headers: buildHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          url: cloneUrl,
+          targetDir: state.cloneTargetDir.trim() || state.defaultCloneDir || '',
+        }),
+      });
+      const clonedTo = res.clonedTo || (res.repo && res.repo.path) || null;
+      state.githubRepos = state.githubRepos.map((r) =>
+        r.fullName === fullName
+          ? Object.assign({}, r, {
+              localStatus: 'managed',
+              localPath: clonedTo,
+              targetExists: false,
+            })
+          : r
+      );
+      showToast(`已克隆并导入 ${item.name}`, 'success');
+      await loadRepos(true);
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      state.githubCloningSlug = '';
+      state.busyAction = false;
+      render();
+    }
+  }
+
   async function handleImportBatch(paths) {
     if (!Array.isArray(paths) || paths.length === 0 || state.busyAction) return;
     state.busyAction = true;
@@ -445,6 +649,13 @@
         body: JSON.stringify({ path: repoPath }),
       });
       state.confirmRemovePath = null;
+      if (Array.isArray(state.githubRepos)) {
+        state.githubRepos = state.githubRepos.map((item) =>
+          item.localPath && item.localPath === repoPath
+            ? Object.assign({}, item, { localStatus: 'cloned' })
+            : item
+        );
+      }
       showToast('已从看板移除（不会删除本地代码）', 'success');
       await loadRepos(true);
     } catch (err) {
@@ -580,13 +791,14 @@
     }
   }
 
-  async function copyText(text, okMessage) {
+  async function copyText(text, okMessage, feedbackKey) {
     try {
       await apiFetch('/api/clipboard', {
         method: 'POST',
         headers: buildHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ text: String(text || '') }),
       });
+      if (feedbackKey) markCopied(feedbackKey);
       showToast(okMessage || '已复制到系统剪贴板', 'success');
       return;
     } catch {
@@ -605,99 +817,298 @@
         document.execCommand('copy');
         document.body.removeChild(ta);
       }
+      if (feedbackKey) markCopied(feedbackKey);
       showToast(okMessage || '已复制', 'success');
     } catch {
       showToast('复制失败，请手动选中路径复制', 'error');
     }
   }
 
-  function renderListView() {
-    const filtered = getFilteredRepos();
-    const showCloneRow = isGitUrl(state.quickImportInput);
+  function renderLocalTabBody() {
     const candidates = state.discoveredCandidates;
-
-    const discoverBoxHtml = Array.isArray(candidates)
+    const listHtml = Array.isArray(candidates)
       ? `
-        <div class="rv-discover-box">
-          <div class="rv-discover-head">
-            <span>发现 ${candidates.length} 个未导入的本机仓库</span>
-            <span class="rv-actions">
-              ${
-                candidates.length > 0
-                  ? `<button type="button" class="rv-btn rv-btn-primary rv-btn-xs" data-action="import-all-discovered" ${state.busyAction ? 'disabled' : ''}>一键导入全部</button>`
-                  : ''
-              }
-              <button type="button" class="rv-btn rv-btn-xs" data-action="close-discovered">收起</button>
-            </span>
-          </div>
-          ${
-            candidates.length > 0
-              ? `
-                <div class="rv-discover-list">
-                  ${candidates
-                    .map((c) => {
-                      const verLabel = c.version ? `v${String(c.version).replace(/^v/, '')}` : '';
-                      return `
-                        <div class="rv-discover-item">
-                          <div class="rv-discover-meta">
-                            <div class="rv-discover-title">
-                              <span class="rv-discover-name" title="${escapeHtml(c.path)}">${escapeHtml(c.name)}</span>
-                              ${verLabel ? `<span class="rv-badge rv-badge-ver rv-mono">${escapeHtml(verLabel)}</span>` : ''}
-                              <span class="rv-badge rv-mono">${escapeHtml(c.branch || '-')}</span>
-                            </div>
-                            <div class="rv-discover-path rv-mono" title="${escapeHtml(c.path)}">${escapeHtml(c.path)}</div>
+        <div class="rv-discover-head">
+          <span>发现 ${candidates.length} 个未导入的本机仓库</span>
+          <span class="rv-actions">
+            ${
+              candidates.length > 0
+                ? `<button type="button" class="rv-btn rv-btn-primary rv-btn-xs" data-action="import-all-discovered" ${state.busyAction ? 'disabled' : ''}>一键导入全部</button>`
+                : ''
+            }
+            <button type="button" class="rv-btn rv-btn-xs" data-action="close-discovered">清空</button>
+          </span>
+        </div>
+        ${
+          candidates.length > 0
+            ? `
+              <div class="rv-discover-list">
+                ${candidates
+                  .map((c) => {
+                    const verLabel = c.version ? `v${String(c.version).replace(/^v/, '')}` : '';
+                    return `
+                      <div class="rv-discover-item">
+                        <div class="rv-discover-meta">
+                          <div class="rv-discover-title">
+                            <span class="rv-discover-name" title="${escapeHtml(c.path)}">${escapeHtml(c.name)}</span>
+                            ${verLabel ? `<span class="rv-badge rv-badge-ver rv-mono">${escapeHtml(verLabel)}</span>` : ''}
+                            <span class="rv-meta-branch rv-mono">${icon('gitBranch', 'rv-icon-sm')}<span>${escapeHtml(c.branch || '-')}</span></span>
                           </div>
-                          <button type="button" class="rv-btn rv-btn-primary rv-btn-xs" data-action="import-one-discovered" data-path="${escapeHtml(c.path)}" ${state.busyAction ? 'disabled' : ''}>导入</button>
+                          <div class="rv-discover-path rv-mono" title="${escapeHtml(c.path)}">${escapeHtml(c.path)}</div>
                         </div>
-                      `;
-                    })
-                    .join('')}
-                </div>
-              `
-              : '<div class="rv-hint">常见开发目录中的 Git 仓库都已在当前看板中。</div>'
-          }
-        </div>
+                        <button type="button" class="rv-btn rv-btn-primary rv-btn-xs" data-action="import-one-discovered" data-path="${escapeHtml(c.path)}" ${state.busyAction ? 'disabled' : ''}>导入</button>
+                      </div>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            `
+            : '<div class="rv-hint">常见开发目录中的 Git 仓库都已在当前看板中。</div>'
+        }
       `
-      : '';
+      : '<div class="rv-hint">扫描 ~/Projects、~/Developer、~/Code、~/scratch 等常见目录，或直接选择本地目录。</div>';
 
-    const importCardHtml = `
-      <div class="rv-import-card">
-        <div class="rv-import-head">
-          <span class="rv-import-title">一键导入 Git 仓库</span>
-          <span class="rv-hint">选择本地目录、自动发现或粘贴路径 / URL</span>
-        </div>
-        <div class="rv-import-actions">
-          <button type="button" class="rv-btn rv-btn-primary" data-action="pick-folder" ${state.busyAction ? 'disabled' : ''}>
-            ${state.pickingFolder ? '正在选择文件夹...' : '选择文件夹导入'}
+    return `
+      <div class="rv-discover-head">
+        <span class="rv-hint">自动发现或手动挑选本地文件夹</span>
+        <span class="rv-actions">
+          <button type="button" class="rv-btn rv-btn-xs" data-action="pick-folder" ${state.busyAction ? 'disabled' : ''}>
+            ${icon('folder', 'rv-icon-sm')}
+            <span>${state.pickingFolder ? '选择中...' : '选择目录'}</span>
           </button>
-          <button type="button" class="rv-btn" data-action="discover-local" ${state.busyAction ? 'disabled' : ''}>
-            ${state.discovering ? '正在扫描本机...' : '一键扫描本机'}
+          <button type="button" class="rv-btn rv-btn-solid rv-btn-xs" data-action="discover-local" ${state.busyAction ? 'disabled' : ''}>
+            ${icon('laptop', 'rv-icon-sm')}
+            <span>${state.discovering ? '扫描中...' : candidates ? '重新扫描' : '扫描本机'}</span>
           </button>
-        </div>
-        <div class="rv-row">
-          <input id="rv-quick-import" type="text" placeholder="粘贴本地仓库路径（支持 ~）或 Git URL（https://... / git@...）" value="${escapeHtml(state.quickImportInput)}" />
-          <button type="button" class="rv-btn rv-btn-primary" data-action="submit-quick-import" ${state.busyAction ? 'disabled' : ''}>
-            ${state.cloning ? '克隆中...' : '一键导入'}
+        </span>
+      </div>
+      ${listHtml}
+    `;
+  }
+
+  function renderGithubTabBody() {
+    const ghRepos = Array.isArray(state.githubRepos) ? state.githubRepos : [];
+    const ghClonedPaths = ghRepos
+      .filter((r) => r.localStatus === 'cloned' && r.localPath)
+      .map((r) => r.localPath);
+    const ghQ = state.githubFilterText.trim().toLowerCase();
+    const ghFiltered = ghRepos.filter((r) => {
+      if (state.githubStatusFilter !== 'all' && r.localStatus !== state.githubStatusFilter) return false;
+      if (!ghQ) return true;
+      return (
+        String(r.fullName || '').toLowerCase().includes(ghQ) ||
+        String(r.description || '').toLowerCase().includes(ghQ) ||
+        String(r.language || '').toLowerCase().includes(ghQ)
+      );
+    });
+    const ghCounts = {
+      all: ghRepos.length,
+      remote: ghRepos.filter((r) => r.localStatus === 'remote').length,
+      cloned: ghRepos.filter((r) => r.localStatus === 'cloned').length,
+      managed: ghRepos.filter((r) => r.localStatus === 'managed').length,
+    };
+    const ghAuthInfo = state.githubAuthInfo || {};
+    const isAuthed = ghAuthInfo.authMode === 'gh' || ghAuthInfo.authMode === 'token';
+    const ghAuthLabel =
+      ghAuthInfo.authMode === 'gh'
+        ? `已识别 gh 登录态 · @${ghAuthInfo.viewer || '已登录'}`
+        : ghAuthInfo.authMode === 'token'
+          ? `Token 已验证 · @${ghAuthInfo.viewer || '已验证'}`
+          : ghAuthInfo.authMode === 'public'
+            ? `公开扫描 · ${ghAuthInfo.owner || '-'}`
+            : '准备扫描 GitHub';
+
+    return `
+      <div class="rv-discover-head">
+        <span class="rv-github-status-pill ${isAuthed ? 'authed' : ''}">
+          <span class="rv-dot"></span>
+          <span>${escapeHtml(ghAuthLabel)}</span>
+        </span>
+        <span class="rv-actions">
+          ${
+            ghClonedPaths.length > 0
+              ? `<button type="button" class="rv-btn rv-btn-primary rv-btn-xs" data-action="import-all-github-local" ${state.busyAction ? 'disabled' : ''}>导入本机已有 (${ghClonedPaths.length})</button>`
+              : ''
+          }
+          <button type="button" class="rv-btn rv-btn-xs" data-action="toggle-github-token">${state.githubShowTokenInput ? '隐藏 Token' : 'Token'}</button>
+          <button type="button" class="rv-btn rv-btn-solid rv-btn-xs" data-action="run-github-scan" ${state.busyAction ? 'disabled' : ''}>
+            <span class="${state.githubScanning ? 'rv-spin' : ''}">${icon('refresh', 'rv-icon-sm')}</span>
+            <span>${state.githubScanning ? '扫描中...' : '重新扫描'}</span>
           </button>
+        </span>
+      </div>
+      <div class="rv-row">
+        <input id="rv-github-owner" type="text" placeholder="GitHub 用户名或组织（留空扫当前登录账号）" value="${escapeHtml(state.githubOwnerInput)}" />
+      </div>
+      ${
+        state.githubShowTokenInput
+          ? `
+            <div class="rv-row">
+              <input id="rv-github-token" type="password" placeholder="可选 GitHub Token（仅本次请求使用，不保存）" value="${escapeHtml(state.githubTokenInput)}" />
+            </div>
+          `
+          : ''
+      }
+      ${ghAuthInfo.hint ? `<div class="rv-hint">${escapeHtml(ghAuthInfo.hint)}</div>` : ''}
+      ${
+        Array.isArray(state.githubRepos)
+          ? `
+            <div class="rv-github-controls">
+              <div class="rv-search-wrap">
+                <span class="rv-search-icon">${icon('search', 'rv-icon-sm')}</span>
+                <input id="rv-github-filter" class="rv-search-input" type="text" placeholder="筛选仓库名、描述或语言..." value="${escapeHtml(state.githubFilterText)}" />
+                ${
+                  state.githubFilterText
+                    ? `<button type="button" class="rv-search-clear" title="清空" data-action="clear-github-filter">${icon('close', 'rv-icon-sm')}</button>`
+                    : ''
+                }
+              </div>
+              <div class="rv-filters">
+                <button type="button" class="rv-pill-btn ${state.githubStatusFilter === 'all' ? 'active' : ''}" data-action="set-github-filter" data-filter="all">全部 (${ghCounts.all})</button>
+                <button type="button" class="rv-pill-btn ${state.githubStatusFilter === 'remote' ? 'active' : ''}" data-action="set-github-filter" data-filter="remote">未克隆 (${ghCounts.remote})</button>
+                <button type="button" class="rv-pill-btn ${state.githubStatusFilter === 'cloned' ? 'active' : ''}" data-action="set-github-filter" data-filter="cloned">本机已有 (${ghCounts.cloned})</button>
+                <button type="button" class="rv-pill-btn ${state.githubStatusFilter === 'managed' ? 'active' : ''}" data-action="set-github-filter" data-filter="managed">已在看板 (${ghCounts.managed})</button>
+              </div>
+              <div class="rv-clone-row">
+                <span>克隆到：</span>
+                <input id="rv-github-clone-dir" class="rv-mono" type="text" placeholder="默认项目目录" value="${escapeHtml(state.cloneTargetDir || state.defaultCloneDir)}" />
+                <select id="rv-github-proto" title="Git 克隆协议">
+                  <option value="https" ${state.githubCloneProtocol === 'https' ? 'selected' : ''}>HTTPS</option>
+                  <option value="ssh" ${state.githubCloneProtocol === 'ssh' ? 'selected' : ''}>SSH</option>
+                </select>
+              </div>
+            </div>
+            ${
+              ghFiltered.length > 0
+                ? `
+                  <div class="rv-discover-list rv-github-list">
+                    ${ghFiltered
+                      .map((r) => {
+                        const statusBadge =
+                          r.localStatus === 'managed'
+                            ? `<span class="rv-badge rv-badge-clean">${icon('check', 'rv-icon-sm')}<span>已在看板</span></span>`
+                            : r.localStatus === 'cloned'
+                              ? '<span class="rv-badge rv-badge-ver">本机已有</span>'
+                              : '';
+                        const visBadge = r.private
+                          ? `<span class="rv-badge rv-badge-dirty">${icon('lock', 'rv-icon-sm')}<span>私有</span></span>`
+                          : '';
+                        const langBadge = r.language ? `<span class="rv-hint">${escapeHtml(r.language)}</span>` : '';
+                        const pushedLabel = r.pushedAt ? formatRelativeTime(r.pushedAt) : '';
+                        const subText = r.localPath || r.description || `默认分支: ${r.defaultBranch || 'main'}`;
+                        const isCloningThis = state.githubCloningSlug === r.fullName;
+                        let actionBtnHtml = '';
+                        if (r.localStatus === 'managed' && r.localPath) {
+                          actionBtnHtml = `<button type="button" class="rv-btn rv-btn-xs" data-action="open-detail" data-path="${escapeHtml(r.localPath)}">查看</button>`;
+                        } else if (r.localStatus === 'cloned' && r.localPath) {
+                          actionBtnHtml = `<button type="button" class="rv-btn rv-btn-primary rv-btn-xs" data-action="import-github-local" data-path="${escapeHtml(r.localPath)}" ${state.busyAction ? 'disabled' : ''}>导入看板</button>`;
+                        } else if (r.targetExists) {
+                          actionBtnHtml = `<button type="button" class="rv-btn rv-btn-xs" disabled title="目标目录已存在同名文件夹，可更换克隆目录或手动导入">目录已占用</button>`;
+                        } else {
+                          actionBtnHtml = `<button type="button" class="rv-btn rv-btn-solid rv-btn-xs" data-action="clone-github-repo" data-fullname="${escapeHtml(r.fullName)}" ${state.busyAction ? 'disabled' : ''}>${isCloningThis ? '克隆中...' : '克隆并导入'}</button>`;
+                        }
+                        return `
+                          <div class="rv-discover-item">
+                            <div class="rv-discover-meta">
+                              <div class="rv-discover-title">
+                                <span class="rv-discover-name" title="${escapeHtml(r.fullName)}">${escapeHtml(r.fullName)}</span>
+                                ${visBadge}
+                                ${statusBadge}
+                                ${langBadge}
+                                ${pushedLabel ? `<span class="rv-hint rv-tabular">· ${escapeHtml(pushedLabel)}</span>` : ''}
+                              </div>
+                              <div class="rv-discover-path ${r.localPath ? 'rv-mono' : ''}" title="${escapeHtml(subText)}">${escapeHtml(subText)}</div>
+                            </div>
+                            ${actionBtnHtml}
+                          </div>
+                        `;
+                      })
+                      .join('')}
+                  </div>
+                `
+                : '<div class="rv-hint">没有符合当前筛选条件的 GitHub 仓库。</div>'
+            }
+          `
+          : ''
+      }
+    `;
+  }
+
+  function renderUrlTabBody() {
+    const showCloneRow = isGitUrl(state.quickImportInput);
+    return `
+      <div class="rv-row">
+        <input id="rv-quick-import" type="text" placeholder="粘贴本地仓库路径（支持 ~）或 Git URL（https://... / git@...）" value="${escapeHtml(state.quickImportInput)}" />
+        <button type="button" class="rv-btn rv-btn-solid" data-action="submit-quick-import" ${state.busyAction ? 'disabled' : ''}>
+          ${state.cloning ? '克隆中...' : '导入'}
+        </button>
+      </div>
+      <div class="rv-clone-row" id="rv-clone-dir-row" ${showCloneRow ? '' : 'hidden'}>
+        <span>克隆到目录：</span>
+        <input id="rv-clone-dir" class="rv-mono" type="text" placeholder="默认项目目录" value="${escapeHtml(state.cloneTargetDir || state.defaultCloneDir)}" />
+      </div>
+      <div class="rv-hint">输入远程 Git URL 时会自动展开目标克隆目录（默认 <span class="rv-mono">${escapeHtml(state.defaultCloneDir || '~/Projects')}</span>）。</div>
+    `;
+  }
+
+  function renderImportDrawer() {
+    if (!state.importDrawerOpen) return '';
+    // Order: 1. 本地扫描, 2. GitHub 扫描, 3. 路径 / URL
+    const tabs = [
+      { id: 'local', label: '本机扫描', iconName: 'laptop' },
+      { id: 'github', label: 'GitHub 扫描', iconName: 'github' },
+      { id: 'url', label: '路径 / URL', iconName: 'link' },
+    ];
+    let bodyHtml = '';
+    if (state.importTab === 'local') bodyHtml = renderLocalTabBody();
+    else if (state.importTab === 'github') bodyHtml = renderGithubTabBody();
+    else bodyHtml = renderUrlTabBody();
+
+    return `
+      <div class="rv-drawer">
+        <div class="rv-drawer-head">
+          <div class="rv-seg-tabs" role="tablist">
+            ${tabs
+              .map(
+                (t) => `
+                  <button type="button" role="tab" aria-selected="${state.importTab === t.id}" class="rv-seg-tab ${
+                    state.importTab === t.id ? 'active' : ''
+                  }" data-action="set-import-tab" data-tab="${t.id}">
+                    ${icon(t.iconName, 'rv-icon-sm')}
+                    <span>${t.label}</span>
+                  </button>
+                `
+              )
+              .join('')}
+          </div>
+          <button type="button" class="rv-mini-icon-btn" title="收起抽屉" data-action="toggle-import-drawer">${icon('close', 'rv-icon-sm')}</button>
         </div>
-        <div class="rv-clone-row" id="rv-clone-dir-row" ${showCloneRow ? '' : 'hidden'}>
-          <span>克隆到目录：</span>
-          <input id="rv-clone-dir" class="rv-mono" type="text" placeholder="默认项目目录" value="${escapeHtml(state.cloneTargetDir || state.defaultCloneDir)}" />
-        </div>
-        ${discoverBoxHtml}
+        ${bodyHtml}
       </div>
     `;
+  }
+
+  function renderListView() {
+    const filtered = getFilteredRepos();
 
     const cardsHtml =
       filtered.length === 0
-        ? `<div class="rv-empty">${
-            state.repos.length === 0
-              ? '暂无已纳管仓库，可使用上方「一键导入 Git 仓库」快速添加。'
-              : '没有符合当前筛选条件的仓库。'
-          }</div>`
+        ? `<div class="rv-empty">
+            <div>${
+              state.repos.length === 0
+                ? '暂无已纳管仓库，可点击右上角「导入 / 扫描」快速添加本地或 GitHub 仓库。'
+                : '没有符合当前筛选条件的仓库。'
+            }</div>
+            ${
+              state.repos.length === 0 && !state.importDrawerOpen
+                ? `<button type="button" class="rv-btn rv-btn-solid rv-btn-prominent" data-action="open-import-drawer">${icon('plus', 'rv-icon-sm')}<span>打开导入 / 扫描</span></button>`
+                : ''
+            }
+          </div>`
         : filtered
             .map((repo) => {
-              const verText = repo.version && repo.version.version ? `v${String(repo.version.version).replace(/^v/, '')}` : '未标记版本';
+              const hasVer = Boolean(repo.version && repo.version.version);
+              const verText = hasVer ? `v${String(repo.version.version).replace(/^v/, '')}` : '';
               const verSource = repo.version && repo.version.source !== 'none' ? repo.version.source : '无版本文件';
               const status = repo.status || { clean: true, total: 0 };
               const lastCommit = repo.lastCommit;
@@ -708,27 +1119,45 @@
                   <div class="rv-card-top">
                     <div class="rv-card-title-group">
                       <span class="rv-repo-name" title="${escapeHtml(repo.path)}">${escapeHtml(repo.name)}</span>
-                      ${repo.isActive ? '<span class="rv-badge rv-badge-active">当前</span>' : ''}
+                      ${repo.isActive ? '<span class="rv-badge rv-badge-active">当前工作区</span>' : ''}
                     </div>
-                    <div class="rv-card-tools">
-                      <button type="button" class="rv-mini-icon-btn ${repo.pinned ? 'pinned' : ''}" title="${repo.pinned ? '取消置顶' : '置顶仓库'}" data-action="toggle-pin" data-path="${escapeHtml(repo.path)}">${repo.pinned ? '★' : '☆'}</button>
-                      <button type="button" class="rv-mini-icon-btn" title="从看板移除" data-action="ask-remove" data-path="${escapeHtml(repo.path)}">✕</button>
-                    </div>
+                    ${
+                      isConfirming
+                        ? `
+                          <div class="rv-card-tools is-confirming">
+                            <button type="button" class="rv-btn rv-btn-xs" data-action="cancel-remove">取消</button>
+                            <button type="button" class="rv-btn rv-btn-danger rv-btn-xs" title="仅从看板隐藏，不删除本地文件" data-action="confirm-remove" data-path="${escapeHtml(repo.path)}">移除</button>
+                          </div>
+                        `
+                        : `
+                          <div class="rv-card-tools ${repo.pinned ? 'is-pinned' : ''}">
+                            <button type="button" class="rv-mini-icon-btn ${repo.pinned ? 'pinned' : ''}" title="${repo.pinned ? '取消置顶' : '置顶仓库'}" data-action="toggle-pin" data-path="${escapeHtml(repo.path)}">${icon(repo.pinned ? 'starFill' : 'star', 'rv-icon-sm')}</button>
+                            <button type="button" class="rv-mini-icon-btn danger" title="从看板移除" data-action="ask-remove" data-path="${escapeHtml(repo.path)}">${icon('close', 'rv-icon-sm')}</button>
+                          </div>
+                        `
+                    }
                   </div>
                   ${
                     repo.exists
                       ? `
-                        <div class="rv-badges">
-                          <span class="rv-badge rv-badge-ver rv-mono" title="来源: ${escapeHtml(verSource)}">${escapeHtml(verText)}</span>
-                          <span class="rv-badge rv-mono" title="当前分支">${escapeHtml(repo.branch || '-')}</span>
+                        <div class="rv-card-meta">
+                          ${
+                            hasVer
+                              ? `<span class="rv-badge rv-badge-ver rv-mono" title="来源: ${escapeHtml(verSource)}">${escapeHtml(verText)}</span>`
+                              : '<span class="rv-hint">未标记版本</span>'
+                          }
+                          <span class="rv-meta-branch rv-mono" title="当前分支">
+                            ${icon('gitBranch', 'rv-icon-sm')}
+                            <span class="rv-meta-branch-text">${escapeHtml(repo.branch || '-')}</span>
+                          </span>
                           ${
                             status.clean
-                              ? '<span class="rv-badge rv-badge-clean"><span class="rv-dot"></span>干净</span>'
-                              : `<span class="rv-badge rv-badge-dirty"><span class="rv-dot"></span>${status.total} 改动</span>`
+                              ? '<span class="rv-meta-status clean"><span class="rv-dot"></span>干净</span>'
+                              : `<span class="rv-meta-status dirty"><span class="rv-dot"></span>${status.total} 项改动</span>`
                           }
                           ${
                             repo.unreleasedCount > 0
-                              ? `<span class="rv-badge" title="自上次 Tag 后的提交数">${repo.unreleasedCount} 待发布</span>`
+                              ? `<span class="rv-meta-unreleased rv-tabular" title="自上次 Tag 后的提交数">· ${repo.unreleasedCount} 待发布</span>`
                               : ''
                           }
                         </div>
@@ -743,19 +1172,6 @@
                       `
                       : `<div class="rv-badges"><span class="rv-badge rv-badge-err">${escapeHtml(repo.error || '不可访问')}</span></div>`
                   }
-                  ${
-                    isConfirming
-                      ? `
-                        <div class="rv-confirm-bar">
-                          <span>仅从看板隐藏，不删文件</span>
-                          <span class="rv-actions">
-                            <button type="button" class="rv-btn" data-action="cancel-remove">取消</button>
-                            <button type="button" class="rv-btn rv-btn-danger" data-action="confirm-remove" data-path="${escapeHtml(repo.path)}">移除</button>
-                          </span>
-                        </div>
-                      `
-                      : ''
-                  }
                 </div>
               `;
             })
@@ -764,21 +1180,38 @@
     return `
       <div class="rv-header">
         <div class="rv-title-wrap">
+          <span class="rv-brand-icon">${icon('brand')}</span>
           <span class="rv-title">EasyGit</span>
           <span class="rv-count-badge">${state.repos.length}</span>
         </div>
         <div class="rv-actions">
-          <button type="button" class="rv-btn rv-btn-icon" title="刷新" data-action="refresh">↻</button>
+          <button type="button" class="rv-btn ${
+            state.importDrawerOpen ? 'rv-btn-outline-accent' : 'rv-btn-solid rv-btn-prominent'
+          }" data-action="toggle-import-drawer">
+            ${icon(state.importDrawerOpen ? 'close' : 'plus', 'rv-icon-sm')}
+            <span>${state.importDrawerOpen ? '收起导入' : '导入 / 扫描'}</span>
+          </button>
+          <button type="button" class="rv-btn rv-btn-icon" title="刷新列表" data-action="refresh">
+            <span class="${state.loading ? 'rv-spin' : ''}">${icon('refresh')}</span>
+          </button>
         </div>
       </div>
       <div class="rv-body">
-        ${importCardHtml}
+        ${renderImportDrawer()}
         <div class="rv-toolbar">
-          <input id="rv-search-input" class="rv-search" type="text" placeholder="搜索仓库名、路径、分支或版本号..." value="${escapeHtml(state.searchQuery)}" />
-          <div class="rv-filters">
-            <button type="button" class="rv-pill-btn ${state.filter === 'all' ? 'active' : ''}" data-action="set-filter" data-filter="all">全部 (${state.repos.length})</button>
-            <button type="button" class="rv-pill-btn ${state.filter === 'dirty' ? 'active' : ''}" data-action="set-filter" data-filter="dirty">有改动</button>
-            <button type="button" class="rv-pill-btn ${state.filter === 'pinned' ? 'active' : ''}" data-action="set-filter" data-filter="pinned">已置顶</button>
+          <div class="rv-search-wrap">
+            <span class="rv-search-icon">${icon('search', 'rv-icon-sm')}</span>
+            <input id="rv-search-input" class="rv-search-input" type="text" placeholder="搜索仓库名、路径、分支或版本..." value="${escapeHtml(state.searchQuery)}" />
+            ${
+              state.searchQuery
+                ? `<button type="button" class="rv-search-clear" title="清空搜索" data-action="clear-search">${icon('close', 'rv-icon-sm')}</button>`
+                : ''
+            }
+          </div>
+          <div class="rv-seg-tabs">
+            <button type="button" class="rv-seg-tab ${state.filter === 'all' ? 'active' : ''}" data-action="set-filter" data-filter="all">全部 (${state.repos.length})</button>
+            <button type="button" class="rv-seg-tab ${state.filter === 'dirty' ? 'active' : ''}" data-action="set-filter" data-filter="dirty">有改动</button>
+            <button type="button" class="rv-seg-tab ${state.filter === 'pinned' ? 'active' : ''}" data-action="set-filter" data-filter="pinned">置顶</button>
           </div>
         </div>
         <div class="rv-card-list">${cardsHtml}</div>
@@ -786,234 +1219,245 @@
     `;
   }
 
-  function renderDetailView() {
-    const repo = state.detail;
-    if (!repo) {
-      return `
-        <div class="rv-header">
-          <button type="button" class="rv-btn" data-action="back-list">← 返回列表</button>
-        </div>
-        <div class="rv-body"><div class="rv-empty">正在加载仓库详情...</div></div>
-      `;
-    }
-
-    const verObj = getSelectedVersionObj(repo);
-    const curVer = verObj.version;
-    const files = repo.versionFiles || [];
-    const canBump = Boolean(verObj.writable);
-    const status = repo.status || { clean: true, staged: 0, modified: 0, untracked: 0, total: 0 };
-    const onboard = repo.onboard || { hasRules: false, isolated: false };
-    const tags = repo.tags || [];
-    const branches = repo.branches || { local: [], remote: [], localCount: 0, remoteCount: 0, totalCount: 0 };
-    const visibleBranches =
+  function renderBranchesAndHeatmapTab(repo, branches) {
+    const rawBranches =
       state.branchTab === 'local'
         ? branches.local || []
         : state.branchTab === 'remote'
           ? branches.remote || []
           : (branches.local || []).concat(branches.remote || []);
-    const changelog = state.changelog || { commits: [], rangeLabel: '未发布改动', markdown: '' };
+    const bq = state.branchSearchQuery.trim().toLowerCase();
+    const visibleBranches = rawBranches.filter((b) => {
+      if (!bq) return true;
+      return (
+        String(b.name || '').toLowerCase().includes(bq) ||
+        String(b.subject || '').toLowerCase().includes(bq)
+      );
+    });
 
-    const onboardBadge = onboard.hasRules
-      ? onboard.isolated
-        ? '<span class="rv-badge rv-badge-clean">已接入且本地隔离</span>'
-        : '<span class="rv-badge rv-badge-dirty">已接入（未写 exclude）</span>'
-      : '<span class="rv-badge">未运行 onboard-repo</span>';
-
-    return `
-      <div class="rv-header">
-        <div class="rv-title-wrap">
-          <button type="button" class="rv-btn" data-action="back-list">← 返回</button>
-          <span class="rv-title">${escapeHtml(repo.name)}</span>
+    const branchCardHtml = `
+      <div class="rv-section">
+        <div class="rv-section-title">
+          <span class="rv-section-title-left">${icon('gitBranch')}<span>Git 分支概览</span></span>
+          <span class="rv-count-badge">本地 ${branches.localCount || 0} / 远程 ${branches.remoteCount || 0}</span>
         </div>
-        <div class="rv-actions">
-          <button type="button" class="rv-btn rv-btn-icon" title="刷新详情" data-action="refresh-detail">↻</button>
-        </div>
-      </div>
-      <div class="rv-body">
-        <div class="rv-section">
-          <div class="rv-badges">
-            <span class="rv-badge rv-mono">${escapeHtml(repo.branch || '-')}</span>
+        <div class="rv-toolbar">
+          <div class="rv-search-wrap">
+            <span class="rv-search-icon">${icon('search', 'rv-icon-sm')}</span>
+            <input id="rv-branch-search" class="rv-search-input" type="text" placeholder="筛选分支名或最新提交..." value="${escapeHtml(state.branchSearchQuery)}" />
             ${
-              status.clean
-                ? '<span class="rv-badge rv-badge-clean"><span class="rv-dot"></span>工作区干净</span>'
-                : `<span class="rv-badge rv-badge-dirty"><span class="rv-dot"></span>已暂存 ${status.staged} / 修改 ${status.modified} / 未追踪 ${status.untracked}</span>`
-            }
-            ${
-              repo.ahead > 0 || repo.behind > 0
-                ? `<span class="rv-badge rv-mono">↑${repo.ahead} ↓${repo.behind}</span>`
+              state.branchSearchQuery
+                ? `<button type="button" class="rv-search-clear" title="清空" data-action="clear-branch-search">${icon('close', 'rv-icon-sm')}</button>`
                 : ''
             }
-            ${onboardBadge}
           </div>
-          <div class="rv-path-box rv-mono" title="点击复制路径" data-action="copy-path">${escapeHtml(repo.path)}</div>
+          <div class="rv-seg-tabs">
+            <button type="button" class="rv-seg-tab ${state.branchTab === 'all' ? 'active' : ''}" data-action="set-branch-tab" data-tab="all">全部 (${branches.totalCount || 0})</button>
+            <button type="button" class="rv-seg-tab ${state.branchTab === 'local' ? 'active' : ''}" data-action="set-branch-tab" data-tab="local">本地 (${branches.localCount || 0})</button>
+            <button type="button" class="rv-seg-tab ${state.branchTab === 'remote' ? 'active' : ''}" data-action="set-branch-tab" data-tab="remote">远程 (${branches.remoteCount || 0})</button>
+          </div>
         </div>
-
-        <div class="rv-section">
-          <div class="rv-section-title">
-            <span>Git 分支概览</span>
-            <span class="rv-count-badge">本地 ${branches.localCount || 0} / 远程 ${branches.remoteCount || 0}</span>
-          </div>
-          <div class="rv-filters">
-            <button type="button" class="rv-pill-btn ${state.branchTab === 'all' ? 'active' : ''}" data-action="set-branch-tab" data-tab="all">全部 (${branches.totalCount || 0})</button>
-            <button type="button" class="rv-pill-btn ${state.branchTab === 'local' ? 'active' : ''}" data-action="set-branch-tab" data-tab="local">本地 (${branches.localCount || 0})</button>
-            <button type="button" class="rv-pill-btn ${state.branchTab === 'remote' ? 'active' : ''}" data-action="set-branch-tab" data-tab="remote">远程 (${branches.remoteCount || 0})</button>
-          </div>
-          ${
-            visibleBranches.length > 0
-              ? `
-                <div class="rv-branch-list">
-                  ${visibleBranches
-                    .map(
-                      (b) => `
-                        <div class="rv-branch-item ${b.isCurrent ? 'is-current' : ''}">
-                          <div class="rv-branch-top">
-                            <div class="rv-branch-name-wrap">
-                              <span class="rv-branch-name rv-mono" title="${escapeHtml(b.name)}">${escapeHtml(b.name)}</span>
-                              ${
-                                b.isCurrent
-                                  ? '<span class="rv-badge rv-badge-active">当前</span>'
-                                  : `<span class="rv-badge">${b.kind === 'local' ? '本地' : '远程'}</span>`
-                              }
-                            </div>
-                            <div class="rv-branch-actions">
-                              <button type="button" class="rv-btn rv-btn-primary rv-btn-xs" data-action="new-chat-branch" data-branch="${escapeHtml(b.name)}" ${state.busyAction ? 'disabled' : ''}>新建对话</button>
-                              <button type="button" class="rv-btn rv-btn-xs" data-action="view-branch-commits" data-branch="${escapeHtml(b.name)}">看提交</button>
-                            </div>
+        ${
+          visibleBranches.length > 0
+            ? `
+              <div class="rv-branch-list">
+                ${visibleBranches
+                  .map(
+                    (b) => `
+                      <div class="rv-branch-item ${b.isCurrent ? 'is-current' : ''}">
+                        <div class="rv-branch-top">
+                          <div class="rv-branch-name-wrap">
+                            <span class="rv-branch-name rv-mono" title="${escapeHtml(b.name)}">${escapeHtml(b.name)}</span>
+                            ${
+                              b.isCurrent
+                                ? '<span class="rv-badge rv-badge-active">当前</span>'
+                                : `<span class="rv-badge">${b.kind === 'local' ? '本地' : '远程'}</span>`
+                            }
                           </div>
-                          <div class="rv-branch-sub">
-                            <span class="rv-branch-msg">${escapeHtml(b.subject || '暂无提交说明')}</span>
-                            <span class="rv-mono">${escapeHtml(b.sha)} · ${escapeHtml(formatRelativeTime(b.date))}</span>
+                          <div class="rv-branch-actions">
+                            <button type="button" class="rv-btn rv-btn-primary rv-btn-xs" data-action="new-chat-branch" data-branch="${escapeHtml(b.name)}" ${state.busyAction ? 'disabled' : ''}>
+                              ${icon('chat', 'rv-icon-sm')}
+                              <span>新建对话</span>
+                            </button>
+                            <button type="button" class="rv-btn rv-btn-xs" data-action="view-branch-commits" data-branch="${escapeHtml(b.name)}">看提交</button>
                           </div>
-                          ${
-                            state.newChatGuide && state.newChatGuide.branch === b.name
-                              ? `
-                                <div class="rv-branch-guide">
-                                  <div class="rv-guide-title">
-                                    <span>⚠</span>
-                                    <span>${
-                                      state.newChatGuide.mode === 'needs_project'
-                                        ? `「${escapeHtml(state.newChatGuide.name)}」尚未绑定到左侧「项目列表」`
-                                        : '暂无法直接发起会话接口'
-                                    }</span>
-                                  </div>
+                        </div>
+                        <div class="rv-branch-sub">
+                          <span class="rv-branch-msg">${escapeHtml(b.subject || '暂无提交说明')}</span>
+                          <span class="rv-actions">
+                            ${
+                              b.sha
+                                ? `<button type="button" class="rv-sha-pill rv-mono" title="点击复制 SHA" data-action="copy-sha" data-sha="${escapeHtml(b.sha)}">${escapeHtml(b.sha)}</button>`
+                                : ''
+                            }
+                            <span class="rv-tabular">${escapeHtml(formatRelativeTime(b.date))}</span>
+                          </span>
+                        </div>
+                        ${
+                          state.newChatGuide && state.newChatGuide.branch === b.name
+                            ? `
+                              <div class="rv-branch-guide">
+                                <div class="rv-guide-title">
+                                  ${icon('warn', 'rv-icon-sm')}
                                   <span>${
                                     state.newChatGuide.mode === 'needs_project'
-                                      ? state.newChatGuide.copied
-                                        ? '已自动复制下方仓库路径到系统剪贴板。请点击左侧「项目列表」右上角文件夹图标添加该项目并发起首条对话，之后即可在此一键创建项目对话。'
-                                        : '请先复制下方仓库路径，前往左侧「项目列表」添加该项目并发起首条对话。'
-                                      : state.newChatGuide.copied
-                                        ? '当前 Sidecar 未获取到会话接口凭据，已复制下方仓库路径，可去左侧手动创建。'
-                                        : '当前 Sidecar 未获取到会话接口凭据，可复制下方仓库路径去左侧手动创建。'
+                                      ? `「${escapeHtml(state.newChatGuide.name)}」尚未绑定到左侧「项目列表」`
+                                      : '暂无法直接发起会话接口'
                                   }</span>
-                                  <div class="rv-guide-path rv-mono">${escapeHtml(state.newChatGuide.path)}</div>
-                                  <div class="rv-actions">
-                                    <button type="button" class="rv-btn rv-btn-primary rv-btn-xs" data-action="copy-path-for-project">${
-                                      state.newChatGuide.copied ? '再次复制路径' : '复制路径去新建项目'
-                                    }</button>
-                                    ${
-                                      state.newChatGuide.mode === 'needs_project'
-                                        ? `<button type="button" class="rv-btn rv-btn-xs" data-action="new-chat-fallback" data-branch="${escapeHtml(b.name)}" ${state.busyAction ? 'disabled' : ''}>改为新建独立对话</button>`
-                                        : ''
-                                    }
-                                    <button type="button" class="rv-btn rv-btn-xs" data-action="close-new-chat-guide">关闭</button>
-                                  </div>
                                 </div>
-                              `
-                              : ''
-                          }
-                        </div>
-                      `
-                    )
-                    .join('')}
-                </div>
-              `
-              : '<div class="rv-hint">当前分类暂无分支</div>'
-          }
-          <div class="rv-hint">只读展示本地与远程跟踪分支，不自动切换分支或拉取远端。</div>
+                                <span>${
+                                  state.newChatGuide.mode === 'needs_project'
+                                    ? state.newChatGuide.copied
+                                      ? '已自动复制下方仓库路径到系统剪贴板。请点击左侧「项目列表」右上角文件夹图标添加该项目并发起首条对话，之后即可在此一键创建项目对话。'
+                                      : '请先复制下方仓库路径，前往左侧「项目列表」添加该项目并发起首条对话。'
+                                    : state.newChatGuide.copied
+                                      ? '当前 Sidecar 未获取到会话接口凭据，已复制下方仓库路径，可去左侧手动创建。'
+                                      : '当前 Sidecar 未获取到会话接口凭据，可复制下方仓库路径去左侧手动创建。'
+                                }</span>
+                                <div class="rv-guide-path rv-mono">${escapeHtml(state.newChatGuide.path)}</div>
+                                <div class="rv-actions">
+                                  <button type="button" class="rv-btn rv-btn-primary rv-btn-xs" data-action="copy-path-for-project">${
+                                    state.newChatGuide.copied ? '再次复制路径' : '复制路径去新建项目'
+                                  }</button>
+                                  ${
+                                    state.newChatGuide.mode === 'needs_project'
+                                      ? `<button type="button" class="rv-btn rv-btn-xs" data-action="new-chat-fallback" data-branch="${escapeHtml(b.name)}" ${state.busyAction ? 'disabled' : ''}>改为新建独立对话</button>`
+                                      : ''
+                                  }
+                                  <button type="button" class="rv-btn rv-btn-xs" data-action="close-new-chat-guide">关闭</button>
+                                </div>
+                              </div>
+                            `
+                            : ''
+                        }
+                      </div>
+                    `
+                  )
+                  .join('')}
+              </div>
+            `
+            : `<div class="rv-hint">${bq ? '没有匹配的分支名或提交记录。' : '当前分类暂无分支。'}</div>`
+        }
+        <div class="rv-hint-block">
+          ${icon('shield', 'rv-icon-sm')}
+          <span>只读展示本地与远程跟踪分支；发起对话不会自动切换 Git 分支或拉取远端。</span>
         </div>
+      </div>
+    `;
 
-        ${renderHeatmapSection(repo, branches)}
+    return `<div class="rv-detail-stack">${branchCardHtml}${renderHeatmapSection(repo, branches)}</div>`;
+  }
 
-        <div class="rv-section">
-          <div class="rv-section-title">
-            <span>版本号管理</span>
-            <span class="rv-badge rv-badge-ver rv-mono">${curVer ? escapeHtml(`v${String(curVer).replace(/^v/, '')}`) : '未检测到'}</span>
+  function renderReleaseAndChangelogTab(repo, tags) {
+    const verObj = getSelectedVersionObj(repo);
+    const curVer = verObj.version;
+    const files = repo.versionFiles || [];
+    const canBump = Boolean(verObj.writable);
+    const verPrefix = curVer ? `v${String(curVer).replace(/^v/, '')}` : '';
+    const changelog = state.changelog || { commits: [], rangeLabel: '未发布改动', markdown: '' };
+    const isMdCopied = state.copiedKey === 'changelog';
+
+    return `
+      <div class="rv-detail-stack">
+        <div class="rv-release-grid">
+          <div class="rv-section">
+            <div class="rv-section-title">
+              <span class="rv-section-title-left">${icon('tag')}<span>版本号管理</span></span>
+              <span class="rv-badge rv-badge-ver rv-mono">${verPrefix ? escapeHtml(verPrefix) : '未检测到'}</span>
+            </div>
+            ${
+              files.length > 0
+                ? `
+                  <div class="rv-row">
+                    <span class="rv-hint">版本清单：</span>
+                    <select id="rv-ver-file">
+                      ${files
+                        .map(
+                          (f) =>
+                            `<option value="${escapeHtml(f.file)}" ${
+                              f.file === verObj.file ? 'selected' : ''
+                            }>${escapeHtml(f.file)} (${escapeHtml(f.version)})</option>`
+                        )
+                        .join('')}
+                    </select>
+                  </div>
+                `
+                : '<div class="rv-hint">未检测到 package.json / plugin.json / pyproject.toml / Cargo.toml / pubspec.yaml / VERSION，可在右侧通过 Git Tag 管理版本。</div>'
+            }
+            <div class="rv-bump-grid">
+              <button type="button" class="rv-bump-btn" data-action="bump" data-kind="patch" ${!canBump || state.busyAction ? 'disabled' : ''}>
+                <span class="rv-bump-kind">Patch</span>
+                <span class="rv-bump-preview rv-mono">${escapeHtml(computeBumpPreview(curVer, 'patch'))}</span>
+              </button>
+              <button type="button" class="rv-bump-btn" data-action="bump" data-kind="minor" ${!canBump || state.busyAction ? 'disabled' : ''}>
+                <span class="rv-bump-kind">Minor</span>
+                <span class="rv-bump-preview rv-mono">${escapeHtml(computeBumpPreview(curVer, 'minor'))}</span>
+              </button>
+              <button type="button" class="rv-bump-btn" data-action="bump" data-kind="major" ${!canBump || state.busyAction ? 'disabled' : ''}>
+                <span class="rv-bump-kind">Major</span>
+                <span class="rv-bump-preview rv-mono">${escapeHtml(computeBumpPreview(curVer, 'major'))}</span>
+              </button>
+            </div>
+            <div class="rv-row">
+              <input id="rv-custom-ver" class="rv-mono" type="text" placeholder="自定义 SemVer，如 1.2.0-rc.1" value="${escapeHtml(state.customVersionInput)}" ${!canBump ? 'disabled' : ''} />
+              <button type="button" class="rv-btn" data-action="bump-custom" ${!canBump || state.busyAction ? 'disabled' : ''}>写入</button>
+            </div>
+            <div class="rv-hint-block">
+              ${icon('shield', 'rv-icon-sm')}
+              <span>仅修改本地版本文件，绝不自动执行 git commit 或 git push。</span>
+            </div>
           </div>
-          ${
-            files.length > 0
-              ? `
-                <div class="rv-row">
-                  <span class="rv-hint">版本文件：</span>
-                  <select id="rv-ver-file">
-                    ${files
+
+          <div class="rv-section">
+            <div class="rv-section-title">
+              <span class="rv-section-title-left">${icon('tag')}<span>本地 Git Tag 管理</span></span>
+              <span class="rv-count-badge">${repo.tagsCount || 0}</span>
+            </div>
+            <div class="rv-row">
+              <input id="rv-tag-name" class="rv-mono" type="text" placeholder="Tag 名，如 v1.0.1" value="${escapeHtml(state.tagNameInput)}" />
+              <button type="button" class="rv-btn rv-btn-solid" data-action="create-tag" ${state.busyAction ? 'disabled' : ''}>创建 Tag</button>
+            </div>
+            <input id="rv-tag-msg" type="text" placeholder="附注说明（可选，默认 Release <tag>）" value="${escapeHtml(state.tagMessageInput)}" />
+            <div class="rv-hint-block">
+              ${icon('shield', 'rv-icon-sm')}
+              <span>仅在本地针对当前 HEAD 创建 annotated tag，绝不自动推送。</span>
+            </div>
+            ${
+              tags.length > 0
+                ? `
+                  <div class="rv-tag-list">
+                    ${tags
                       .map(
-                        (f) =>
-                          `<option value="${escapeHtml(f.file)}" ${
-                            f.file === verObj.file ? 'selected' : ''
-                          }>${escapeHtml(f.file)} (${escapeHtml(f.version)})</option>`
+                        (t) => `
+                          <div class="rv-tag-item">
+                            <span class="rv-mono" style="font-weight:600">${escapeHtml(t.name)}</span>
+                            <span class="rv-tag-meta">
+                              ${
+                                t.sha
+                                  ? `<button type="button" class="rv-sha-pill rv-mono" title="点击复制 SHA" data-action="copy-sha" data-sha="${escapeHtml(t.sha)}">${escapeHtml(t.sha)}</button>`
+                                  : ''
+                              }
+                              <span class="rv-hint rv-mono">${escapeHtml((t.date || '').slice(0, 10))}</span>
+                              <button type="button" class="rv-btn rv-btn-xs" data-action="view-tag-changelog" data-tag="${escapeHtml(t.name)}">看日志</button>
+                            </span>
+                          </div>
+                        `
                       )
                       .join('')}
-                  </select>
-                </div>
-              `
-              : `<div class="rv-hint">当前未检测到 package.json / plugin.json / pyproject.toml / Cargo.toml / pubspec.yaml / VERSION，可在下方通过 Git Tag 管理版本。</div>`
-          }
-          <div class="rv-bump-grid">
-            <button type="button" class="rv-bump-btn" data-action="bump" data-kind="patch" ${!canBump || state.busyAction ? 'disabled' : ''}>
-              <span class="rv-bump-kind">Patch</span>
-              <span class="rv-bump-preview rv-mono">${escapeHtml(computeBumpPreview(curVer, 'patch'))}</span>
-            </button>
-            <button type="button" class="rv-bump-btn" data-action="bump" data-kind="minor" ${!canBump || state.busyAction ? 'disabled' : ''}>
-              <span class="rv-bump-kind">Minor</span>
-              <span class="rv-bump-preview rv-mono">${escapeHtml(computeBumpPreview(curVer, 'minor'))}</span>
-            </button>
-            <button type="button" class="rv-bump-btn" data-action="bump" data-kind="major" ${!canBump || state.busyAction ? 'disabled' : ''}>
-              <span class="rv-bump-kind">Major</span>
-              <span class="rv-bump-preview rv-mono">${escapeHtml(computeBumpPreview(curVer, 'major'))}</span>
-            </button>
+                  </div>
+                `
+                : '<div class="rv-hint">暂无本地 Tag</div>'
+            }
           </div>
-          <div class="rv-row">
-            <input id="rv-custom-ver" class="rv-mono" type="text" placeholder="自定义 SemVer，如 1.2.0-rc.1" value="${escapeHtml(state.customVersionInput)}" ${!canBump ? 'disabled' : ''} />
-            <button type="button" class="rv-btn" data-action="bump-custom" ${!canBump || state.busyAction ? 'disabled' : ''}>写入</button>
-          </div>
-          <div class="rv-hint">安全边界：仅修改本地版本文件，绝不自动 git commit 或 git push。</div>
-        </div>
-
-        <div class="rv-section">
-          <div class="rv-section-title">
-            <span>本地 Git Tag 管理</span>
-            <span class="rv-count-badge">${repo.tagsCount || 0}</span>
-          </div>
-          <div class="rv-row">
-            <input id="rv-tag-name" class="rv-mono" type="text" placeholder="Tag 名，如 v1.0.1" value="${escapeHtml(state.tagNameInput)}" />
-            <button type="button" class="rv-btn rv-btn-primary" data-action="create-tag" ${state.busyAction ? 'disabled' : ''}>创建 Tag</button>
-          </div>
-          <input id="rv-tag-msg" type="text" placeholder="附注说明（可选，默认 Release <tag>）" value="${escapeHtml(state.tagMessageInput)}" />
-          <div class="rv-hint">仅在本地创建 annotated tag，绝不自动推送到远程仓库。</div>
-          ${
-            tags.length > 0
-              ? `
-                <div class="rv-tag-list">
-                  ${tags
-                    .map(
-                      (t) => `
-                        <div class="rv-tag-item">
-                          <span class="rv-mono">${escapeHtml(t.name)}</span>
-                          <span class="rv-hint rv-mono">${escapeHtml(t.sha)} · ${escapeHtml((t.date || '').slice(0, 10))}</span>
-                        </div>
-                      `
-                    )
-                    .join('')}
-                </div>
-              `
-              : '<div class="rv-hint">暂无本地 Tag</div>'
-          }
         </div>
 
         <div class="rv-section" id="rv-changelog-section">
           <div class="rv-section-title">
-            <span>变更日志</span>
-            <button type="button" class="rv-btn" data-action="copy-changelog" ${!changelog.markdown ? 'disabled' : ''}>复制 Markdown</button>
+            <span class="rv-section-title-left">${icon('history')}<span>变更日志</span></span>
+            <button type="button" class="rv-btn ${isMdCopied ? 'rv-btn-primary' : ''}" data-action="copy-changelog" ${!changelog.markdown ? 'disabled' : ''}>
+              ${icon(isMdCopied ? 'check' : 'copy', 'rv-icon-sm')}
+              <span>${isMdCopied ? '已复制 Markdown' : '复制 Markdown'}</span>
+            </button>
           </div>
           <div class="rv-row">
             <select id="rv-changelog-select">
@@ -1044,8 +1488,12 @@
                         <div class="rv-commit-item">
                           <div>${escapeHtml(c.subject)}</div>
                           <div class="rv-commit-item-meta">
-                            <span class="rv-mono">${escapeHtml(c.sha)}</span>
                             <span>${escapeHtml(c.author)} · ${escapeHtml(formatRelativeTime(c.date))}</span>
+                            ${
+                              c.sha
+                                ? `<button type="button" class="rv-sha-pill rv-mono" title="点击复制 SHA" data-action="copy-sha" data-sha="${escapeHtml(c.sha)}">${escapeHtml(c.sha)}</button>`
+                                : ''
+                            }
                           </div>
                         </div>
                       `
@@ -1056,6 +1504,113 @@
               : '<div class="rv-hint">该区间暂无新增提交</div>'
           }
         </div>
+      </div>
+    `;
+  }
+
+  function renderDetailView() {
+    const repo = state.detail;
+    if (!repo) {
+      return `
+        <div class="rv-header">
+          <div class="rv-title-wrap">
+            <button type="button" class="rv-btn" data-action="back-list">${icon('arrowLeft', 'rv-icon-sm')}<span>返回列表</span></button>
+          </div>
+        </div>
+        <div class="rv-body"><div class="rv-empty">正在加载仓库详情...</div></div>
+      `;
+    }
+
+    const verObj = getSelectedVersionObj(repo);
+    const curVer = verObj.version;
+    const status = repo.status || { clean: true, staged: 0, modified: 0, untracked: 0, total: 0 };
+    const onboard = repo.onboard || { hasRules: false, isolated: false };
+    const tags = repo.tags || [];
+    const branches = repo.branches || { local: [], remote: [], localCount: 0, remoteCount: 0, totalCount: 0 };
+
+    const onboardBadge = onboard.hasRules
+      ? onboard.isolated
+        ? '<span class="rv-badge rv-badge-clean">已接入且本地隔离</span>'
+        : '<span class="rv-badge rv-badge-dirty">已接入（未写 exclude）</span>'
+      : '<span class="rv-badge">未运行 onboard-repo</span>';
+
+    const detailTabs = [
+      { id: 'branches', label: `分支与热力图 (${branches.totalCount || 0})`, iconName: 'gitBranch' },
+      { id: 'release', label: '版本 · Tag · 日志', iconName: 'tag' },
+    ];
+
+    const tabContentHtml =
+      state.detailTab === 'release'
+        ? renderReleaseAndChangelogTab(repo, tags)
+        : renderBranchesAndHeatmapTab(repo, branches);
+
+    const pathCopied = state.copiedKey === 'path';
+
+    return `
+      <div class="rv-header">
+        <div class="rv-title-wrap">
+          <button type="button" class="rv-btn" data-action="back-list">${icon('arrowLeft', 'rv-icon-sm')}<span>返回</span></button>
+          <span class="rv-title" title="${escapeHtml(repo.name)}">${escapeHtml(repo.name)}</span>
+          ${
+            curVer
+              ? `<button type="button" class="rv-badge rv-badge-ver rv-badge-btn rv-mono" title="跳转到版本管理" data-action="set-detail-tab" data-tab="release">${escapeHtml(`v${String(curVer).replace(/^v/, '')}`)}</button>`
+              : ''
+          }
+        </div>
+        <div class="rv-actions">
+          <button type="button" class="rv-btn rv-btn-icon" title="刷新详情" data-action="refresh-detail">
+            <span class="${state.loading ? 'rv-spin' : ''}">${icon('refresh')}</span>
+          </button>
+        </div>
+      </div>
+      <div class="rv-body">
+        <div class="rv-overview-card">
+          <div class="rv-badges">
+            <span class="rv-badge rv-mono">${icon('gitBranch', 'rv-icon-sm')}<span>${escapeHtml(repo.branch || '-')}</span></span>
+            ${
+              status.clean
+                ? '<span class="rv-badge rv-badge-clean"><span class="rv-dot"></span>工作区干净</span>'
+                : `<span class="rv-badge rv-badge-dirty"><span class="rv-dot"></span>已暂存 ${status.staged} / 修改 ${status.modified} / 未追踪 ${status.untracked}</span>`
+            }
+            ${
+              repo.ahead > 0 || repo.behind > 0
+                ? `<span class="rv-badge rv-mono">↑${repo.ahead} ↓${repo.behind}</span>`
+                : ''
+            }
+            ${
+              repo.unreleasedCount > 0
+                ? `<button type="button" class="rv-badge rv-badge-btn rv-tabular" title="查看未发布提交" data-action="jump-unreleased-changelog">${repo.unreleasedCount} 待发布</button>`
+                : ''
+            }
+            ${onboardBadge}
+          </div>
+          <button type="button" class="rv-path-bar" title="点击复制仓库路径" data-action="copy-path">
+            <span class="rv-path-text rv-mono">${escapeHtml(repo.path)}</span>
+            <span class="rv-path-copy ${pathCopied ? 'copied' : ''}">
+              ${icon(pathCopied ? 'check' : 'copy', 'rv-icon-sm')}
+              <span>${pathCopied ? '已复制' : '复制'}</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="rv-detail-nav">
+          <div class="rv-seg-tabs" role="tablist">
+            ${detailTabs
+              .map(
+                (t) => `
+                  <button type="button" role="tab" aria-selected="${state.detailTab === t.id}" class="rv-seg-tab ${
+                    state.detailTab === t.id ? 'active' : ''
+                  }" data-action="set-detail-tab" data-tab="${t.id}">
+                    ${icon(t.iconName, 'rv-icon-sm')}
+                    <span>${t.label}</span>
+                  </button>
+                `
+              )
+              .join('')}
+          </div>
+        </div>
+
+        ${tabContentHtml}
       </div>
     `;
   }
@@ -1099,10 +1654,10 @@
     `;
 
     const rangePillsHtml = `
-      <div class="rv-filters">
-        <button type="button" class="rv-pill-btn ${state.heatmapDays === 90 ? 'active' : ''}" data-action="set-hm-days" data-days="90">近 3 月</button>
-        <button type="button" class="rv-pill-btn ${state.heatmapDays === 180 ? 'active' : ''}" data-action="set-hm-days" data-days="180">近 6 月</button>
-        <button type="button" class="rv-pill-btn ${state.heatmapDays === 365 ? 'active' : ''}" data-action="set-hm-days" data-days="365">近 1 年</button>
+      <div class="rv-seg-tabs">
+        <button type="button" class="rv-seg-tab ${state.heatmapDays === 90 ? 'active' : ''}" data-action="set-hm-days" data-days="90">近 3 月</button>
+        <button type="button" class="rv-seg-tab ${state.heatmapDays === 180 ? 'active' : ''}" data-action="set-hm-days" data-days="180">近 6 月</button>
+        <button type="button" class="rv-seg-tab ${state.heatmapDays === 365 ? 'active' : ''}" data-action="set-hm-days" data-days="365">近 1 年</button>
       </div>
     `;
 
@@ -1110,7 +1665,7 @@
       return `
         <div class="rv-section">
           <div class="rv-section-title">
-            <span>改动热力图</span>
+            <span class="rv-section-title-left">${icon('activity')}<span>改动热力图</span></span>
             <span class="rv-count-badge">加载中</span>
           </div>
           <div class="rv-hm-controls">${branchSelectHtml}${rangePillsHtml}</div>
@@ -1150,17 +1705,17 @@
     const cellsHtml = hm.cells
       .map((cell) => {
         const isSelected = selectedDate === cell.date;
-        const tip =
+        const ariaLabel =
           cell.count > 0
-            ? `${cell.date}：${cell.count} 个改动文件（已提交 ${cell.committedFiles || 0}，未提交 ${
-                cell.dirtyFiles || 0
-              }，+${cell.insertions || 0}/-${cell.deletions || 0}）`
+            ? `${cell.date}：${cell.count} 次改动`
             : `${cell.date}：无改动`;
         return `<button type="button" class="rv-hm-cell lv-${cell.level}${cell.inWindow ? '' : ' out-window'}${
           isSelected ? ' selected' : ''
-        }" data-action="select-hm-day" data-date="${escapeHtml(cell.date)}" data-count="${cell.count}" title="${escapeHtml(
-          tip
-        )}" aria-label="${escapeHtml(tip)}"></button>`;
+        }" data-action="select-hm-day" data-date="${escapeHtml(cell.date)}" data-count="${cell.count}" data-hm-date="${escapeHtml(
+          cell.date
+        )}" data-hm-count="${cell.count}" data-hm-ins="${cell.insertions || 0}" data-hm-del="${
+          cell.deletions || 0
+        }" aria-label="${escapeHtml(ariaLabel)}"></button>`;
       })
       .join('');
 
@@ -1200,7 +1755,7 @@
       : `
         <div class="rv-hm-side-header">
           <span>最近改动日</span>
-          <span class="rv-hint">点击切换明细</span>
+          <span class="rv-hint">悬停预览 · 点击明细</span>
         </div>
         ${
           recentDays.length > 0
@@ -1230,14 +1785,14 @@
     return `
       <div class="rv-section">
         <div class="rv-section-title">
-          <span>改动热力图</span>
+          <span class="rv-section-title-left">${icon('activity')}<span>改动热力图</span></span>
           <span class="rv-actions">
             ${
               hm.totalDirtyFiles > 0
                 ? `<span class="rv-badge rv-badge-dirty">含 ${hm.totalDirtyFiles} 未提交</span>`
                 : ''
             }
-            <span class="rv-count-badge">共 ${hm.totalChanges || 0} 个文件改动 · 活跃 ${hm.activeDays || 0} 天</span>
+            <span class="rv-count-badge">共 ${hm.totalChanges || 0} 文件 · 活跃 ${hm.activeDays || 0} 天</span>
           </span>
         </div>
         <div class="rv-hm-controls">
@@ -1308,6 +1863,11 @@
     `;
   }
 
+  function hideHmTooltip() {
+    const tip = document.getElementById('rv-hm-tooltip');
+    if (tip) tip.hidden = true;
+  }
+
   function render() {
     const root = document.getElementById('app');
     if (!root) return;
@@ -1315,24 +1875,26 @@
     const existingHmScroll = document.getElementById('rv-hm-scroll');
     const prevScrollLeft = existingHmScroll ? existingHmScroll.scrollLeft : null;
 
-    const toastIcon =
+    const toastIconName =
       state.toast && state.toast.kind === 'warning'
-        ? '⚠'
+        ? 'warn'
         : state.toast && state.toast.kind === 'error'
-          ? '✕'
-          : '✓';
+          ? 'close'
+          : 'check';
 
     const toastHtml = state.toast
       ? `<div class="rv-toast ${escapeHtml(state.toast.kind)}" role="alert">
            <span class="rv-toast-body">
-             <span class="rv-toast-icon">${toastIcon}</span>
+             ${icon(toastIconName, 'rv-icon-sm')}
              <span>${escapeHtml(state.toast.message)}</span>
            </span>
-           <button type="button" class="rv-toast-close" title="关闭提示" data-action="dismiss-toast">✕</button>
+           <button type="button" class="rv-toast-close" title="关闭提示" data-action="dismiss-toast">${icon('close', 'rv-icon-sm')}</button>
          </div>`
       : '';
 
-    root.innerHTML = (state.view === 'detail' ? renderDetailView() : renderListView()) + toastHtml;
+    const tooltipHtml = '<div id="rv-hm-tooltip" class="rv-hm-tooltip" hidden></div>';
+
+    root.innerHTML = (state.view === 'detail' ? renderDetailView() : renderListView()) + toastHtml + tooltipHtml;
 
     const hmScroll = document.getElementById('rv-hm-scroll');
     if (hmScroll) {
@@ -1352,9 +1914,57 @@
     return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
   }
 
+  function focusEndById(id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    }
+  }
+
+  function scrollToChangelog() {
+    const sec = document.getElementById('rv-changelog-section');
+    if (sec && sec.scrollIntoView) {
+      sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
   function setupListeners() {
     const root = document.getElementById('app');
     if (!root) return;
+
+    root.addEventListener('mouseover', (e) => {
+      const cell = e.target && e.target.closest ? e.target.closest('[data-hm-date]') : null;
+      const tip = document.getElementById('rv-hm-tooltip');
+      if (!cell || !tip) return;
+      const dt = cell.getAttribute('data-hm-date') || '';
+      const cnt = Number(cell.getAttribute('data-hm-count') || '0');
+      const ins = Number(cell.getAttribute('data-hm-ins') || '0');
+      const del = Number(cell.getAttribute('data-hm-del') || '0');
+      const countPart =
+        cnt > 0
+          ? `<span style="color:var(--rv-accent-ink);font-weight:600">${cnt} 次改动</span>${
+              ins > 0 || del > 0
+                ? ` <span class="rv-mono"><span class="rv-ins">+${ins}</span> <span class="rv-del">-${del}</span></span>`
+                : ''
+            }`
+          : '<span style="color:var(--rv-muted)">无改动</span>';
+      tip.innerHTML = `<span class="rv-mono">${escapeHtml(dt)}</span> · ${countPart}`;
+      const rect = cell.getBoundingClientRect();
+      const left = Math.min(window.innerWidth - 95, Math.max(95, rect.left + rect.width / 2));
+      tip.style.left = `${left}px`;
+      tip.style.top = `${Math.max(32, rect.top - 6)}px`;
+      tip.hidden = false;
+    });
+
+    root.addEventListener('mouseout', (e) => {
+      const cell = e.target && e.target.closest ? e.target.closest('[data-hm-date]') : null;
+      if (!cell) return;
+      const next = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('[data-hm-date]') : null;
+      if (!next) hideHmTooltip();
+    });
+
+    root.addEventListener('scroll', hideHmTooltip, true);
 
     root.addEventListener('input', (e) => {
       const t = e.target;
@@ -1362,19 +1972,27 @@
       if (t.id === 'rv-search-input') {
         state.searchQuery = t.value;
         render();
-        const nextInput = document.getElementById('rv-search-input');
-        if (nextInput) {
-          nextInput.focus();
-          nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
-        }
+        focusEndById('rv-search-input');
+      } else if (t.id === 'rv-branch-search') {
+        state.branchSearchQuery = t.value;
+        render();
+        focusEndById('rv-branch-search');
       } else if (t.id === 'rv-quick-import') {
         state.quickImportInput = t.value;
         const row = document.getElementById('rv-clone-dir-row');
         if (row) {
           row.hidden = !isGitUrl(t.value);
         }
-      } else if (t.id === 'rv-clone-dir') {
+      } else if (t.id === 'rv-clone-dir' || t.id === 'rv-github-clone-dir') {
         state.cloneTargetDir = t.value;
+      } else if (t.id === 'rv-github-owner') {
+        state.githubOwnerInput = t.value;
+      } else if (t.id === 'rv-github-token') {
+        state.githubTokenInput = t.value;
+      } else if (t.id === 'rv-github-filter') {
+        state.githubFilterText = t.value;
+        render();
+        focusEndById('rv-github-filter');
       } else if (t.id === 'rv-custom-ver') {
         state.customVersionInput = t.value;
       } else if (t.id === 'rv-tag-name') {
@@ -1404,6 +2022,8 @@
         state.heatmapSelectedCell = null;
         state.hmScrollToEnd = true;
         void loadHeatmap(state.detail.path, state.heatmapBranch, state.heatmapDays, false);
+      } else if (t.id === 'rv-github-proto') {
+        state.githubCloneProtocol = t.value === 'ssh' ? 'ssh' : 'https';
       }
     });
 
@@ -1412,6 +2032,7 @@
       const t = e.target;
       if (!t) return;
       if (t.id === 'rv-quick-import' || t.id === 'rv-clone-dir') void handleQuickImport();
+      else if (t.id === 'rv-github-owner' || t.id === 'rv-github-token') void handleGithubScan();
       else if (t.id === 'rv-custom-ver') void handleBump('custom');
       else if (t.id === 'rv-tag-name' || t.id === 'rv-tag-msg') void handleCreateTag();
     });
@@ -1428,6 +2049,36 @@
 
       if (action === 'refresh') {
         void loadRepos(false);
+      } else if (action === 'toggle-import-drawer') {
+        state.importDrawerOpen = !state.importDrawerOpen;
+        if (state.importDrawerOpen && state.importTab === 'github' && state.githubRepos === null) {
+          void handleGithubScan();
+        } else {
+          render();
+        }
+      } else if (action === 'open-import-drawer') {
+        state.importDrawerOpen = true;
+        render();
+      } else if (action === 'set-import-tab') {
+        const nextTab = btn.getAttribute('data-tab') || 'local';
+        state.importTab = nextTab;
+        if (nextTab === 'github' && state.githubRepos === null && !state.githubScanning) {
+          void handleGithubScan();
+        } else {
+          render();
+        }
+      } else if (action === 'clear-search') {
+        state.searchQuery = '';
+        render();
+        focusEndById('rv-search-input');
+      } else if (action === 'clear-github-filter') {
+        state.githubFilterText = '';
+        render();
+        focusEndById('rv-github-filter');
+      } else if (action === 'clear-branch-search') {
+        state.branchSearchQuery = '';
+        render();
+        focusEndById('rv-branch-search');
       } else if (action === 'pick-folder') {
         void handlePickFolder();
       } else if (action === 'discover-local') {
@@ -1441,8 +2092,30 @@
       } else if (action === 'close-discovered') {
         state.discoveredCandidates = null;
         render();
+      } else if (action === 'run-github-scan') {
+        void handleGithubScan();
+      } else if (action === 'toggle-github-token') {
+        state.githubShowTokenInput = !state.githubShowTokenInput;
+        render();
+      } else if (action === 'set-github-filter') {
+        state.githubStatusFilter = btn.getAttribute('data-filter') || 'all';
+        render();
+      } else if (action === 'import-github-local' && repoPath) {
+        void handleImportGithubLocal([repoPath]);
+      } else if (action === 'import-all-github-local' && Array.isArray(state.githubRepos)) {
+        const paths = state.githubRepos
+          .filter((r) => r.localStatus === 'cloned' && r.localPath)
+          .map((r) => r.localPath);
+        void handleImportGithubLocal(paths);
+      } else if (action === 'clone-github-repo') {
+        const fullName = btn.getAttribute('data-fullname') || '';
+        if (fullName) void handleCloneGithubRepo(fullName);
       } else if (action === 'set-filter') {
         state.filter = btn.getAttribute('data-filter') || 'all';
+        render();
+      } else if (action === 'set-detail-tab') {
+        state.detailTab = btn.getAttribute('data-tab') || 'branches';
+        if (state.detailTab === 'branches') state.hmScrollToEnd = true;
         render();
       } else if (action === 'set-branch-tab') {
         state.branchTab = btn.getAttribute('data-tab') || 'all';
@@ -1492,10 +2165,20 @@
         const br = btn.getAttribute('data-branch') || '';
         if (!br) return;
         state.selectedChangelogBranch = br;
-        void loadChangelog(state.detail.path, '', false, br).then(() => {
-          const sec = document.getElementById('rv-changelog-section');
-          if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
+        state.detailTab = 'release';
+        void loadChangelog(state.detail.path, '', false, br).then(scrollToChangelog);
+      } else if (action === 'view-tag-changelog' && state.detail) {
+        const tag = btn.getAttribute('data-tag') || '';
+        if (!tag) return;
+        state.selectedChangelogBranch = '';
+        state.selectedChangelogTag = tag;
+        state.detailTab = 'release';
+        void loadChangelog(state.detail.path, tag, false, '').then(scrollToChangelog);
+      } else if (action === 'jump-unreleased-changelog' && state.detail) {
+        state.selectedChangelogBranch = '';
+        state.selectedChangelogTag = 'unreleased';
+        state.detailTab = 'release';
+        void loadChangelog(state.detail.path, 'unreleased', false, '').then(scrollToChangelog);
       } else if (action === 'toggle-pin' && repoPath) {
         const repo = state.repos.find((r) => r.path === repoPath);
         if (repo) void handleTogglePin(repo);
@@ -1520,7 +2203,10 @@
       } else if (action === 'refresh-detail' && state.detail) {
         void loadDetail(state.detail.path, true);
       } else if (action === 'copy-path' && state.detail) {
-        void copyText(state.detail.path, '已复制仓库路径');
+        void copyText(state.detail.path, '已复制仓库路径', 'path');
+      } else if (action === 'copy-sha') {
+        const sha = btn.getAttribute('data-sha') || '';
+        if (sha) void copyText(sha, `已复制提交哈希 ${sha}`);
       } else if (action === 'bump') {
         void handleBump(btn.getAttribute('data-kind'));
       } else if (action === 'bump-custom') {
@@ -1528,7 +2214,7 @@
       } else if (action === 'create-tag') {
         void handleCreateTag();
       } else if (action === 'copy-changelog' && state.changelog && state.changelog.markdown) {
-        void copyText(state.changelog.markdown, '已复制 Markdown 变更日志');
+        void copyText(state.changelog.markdown, '已复制 Markdown 变更日志', 'changelog');
       }
     });
 
@@ -1550,8 +2236,8 @@
     });
 
     setInterval(() => {
-      if (document.hidden || isUserTyping() || state.busyAction || state.pickingFolder || state.discovering || state.cloning) return;
-      if (state.view === 'list' && !state.confirmRemovePath && state.discoveredCandidates === null) {
+      if (document.hidden || isUserTyping() || state.busyAction || state.pickingFolder || state.discovering || state.cloning || state.githubScanning) return;
+      if (state.view === 'list' && !state.confirmRemovePath && !state.importDrawerOpen) {
         void loadRepos(true);
       } else if (state.view === 'detail' && state.selectedPath) {
         void loadDetail(state.selectedPath, true);

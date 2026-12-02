@@ -35,6 +35,8 @@ SEMVER_CORE_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)")
 TAG_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]{0,63}$")
 GIT_URL_RE = re.compile(r"^(?:https?://|ssh://|git@)[A-Za-z0-9._:/@~+-]+$")
 REPO_FOLDER_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+GITHUB_OWNER_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
+GITHUB_TIMEOUT_SECONDS = 12
 
 SKIP_SCAN_DIRS = {
     ".git",
@@ -237,11 +239,7 @@ def default_clone_parent() -> str:
     return os.path.realpath(os.path.expanduser("~"))
 
 
-def discover_local_candidates() -> List[Dict[str, Any]]:
-    with STATE_LOCK:
-        state = load_state_unlocked()
-        existing_paths = {os.path.realpath(e["path"]) for e in state["repos"] if e.get("path")}
-
+def _local_scan_roots(extra_dir: Optional[str] = None) -> List[str]:
     roots = [
         os.path.expanduser("~/Projects"),
         os.path.expanduser("~/Developer"),
@@ -251,16 +249,34 @@ def discover_local_candidates() -> List[Dict[str, Any]]:
         os.path.expanduser("~/Desktop"),
         DEFAULT_SEED_DIR,
     ]
+    if extra_dir:
+        roots.append(extra_dir)
+    unique: List[str] = []
+    seen = set()
+    for r in roots:
+        if not r:
+            continue
+        expanded = os.path.realpath(os.path.expanduser(r))
+        if expanded not in seen and os.path.isdir(expanded):
+            seen.add(expanded)
+            unique.append(expanded)
+    return unique
+
+
+def discover_local_candidates() -> List[Dict[str, Any]]:
+    with STATE_LOCK:
+        state = load_state_unlocked()
+        existing_paths = {os.path.realpath(e["path"]) for e in state["repos"] if e.get("path")}
+
     found_paths: List[str] = []
     seen = set()
 
-    for r in roots:
-        if os.path.isdir(r):
-            for rp in scan_git_repos(r, max_depth=3):
-                real_rp = os.path.realpath(rp)
-                if real_rp not in seen and real_rp not in existing_paths:
-                    seen.add(real_rp)
-                    found_paths.append(real_rp)
+    for r in _local_scan_roots():
+        for rp in scan_git_repos(r, max_depth=3):
+            real_rp = os.path.realpath(rp)
+            if real_rp not in seen and real_rp not in existing_paths:
+                seen.add(real_rp)
+                found_paths.append(real_rp)
 
     home_dir = os.path.realpath(os.path.expanduser("~"))
     if os.path.isdir(home_dir):
@@ -303,6 +319,344 @@ def discover_local_candidates() -> List[Dict[str, Any]]:
 
     candidates.sort(key=lambda item: item.get("lastCommitDate") or "", reverse=True)
     return candidates
+
+
+def find_gh_executable() -> Optional[str]:
+    """Locate the GitHub CLI binary across standard PATH and common install locations."""
+    found = shutil.which("gh")
+    if found:
+        return found
+    extra_candidates: List[str] = []
+    if sys.platform == "win32":
+        prog_files = os.environ.get("ProgramFiles") or r"C:\Program Files"
+        local_app = os.environ.get("LOCALAPPDATA") or ""
+        extra_candidates.append(os.path.join(prog_files, "GitHub CLI", "gh.exe"))
+        if local_app:
+            extra_candidates.append(os.path.join(local_app, "Programs", "GitHub CLI", "gh.exe"))
+    else:
+        extra_candidates.extend(
+            [
+                os.path.expanduser("~/.local/bin/gh"),
+                "/opt/homebrew/bin/gh",
+                "/usr/local/bin/gh",
+            ]
+        )
+    for path in extra_candidates:
+        if path and os.path.isfile(path) and os.access(path, os.X_OK):
+            return path
+    return None
+
+
+def extract_github_slug_from_url(url: str) -> Optional[str]:
+    """Normalize a GitHub HTTPS/SSH remote URL into lowercase 'owner/repo'."""
+    raw = str(url or "").strip()
+    if not raw:
+        return None
+    m_scp = re.match(r"^(?:[^@]+@)?github\.com:([^/\s]+)/([^/\s]+?)(?:\.git)?/?$", raw, re.IGNORECASE)
+    if m_scp:
+        return f"{m_scp.group(1).lower()}/{m_scp.group(2).lower()}"
+    parsed = urlparse(raw)
+    host = (parsed.hostname or "").lower()
+    if host != "github.com":
+        return None
+    parts = [p for p in (parsed.path or "").split("/") if p]
+    if len(parts) < 2:
+        return None
+    owner, repo = parts[0], parts[1]
+    if repo.endswith(".git"):
+        repo = repo[:-4]
+    if not owner or not repo:
+        return None
+    return f"{owner.lower()}/{repo.lower()}"
+
+
+def _read_repo_github_slugs(repo_path: str) -> List[str]:
+    rc, out, _ = run_git(repo_path, ["config", "--get-regexp", r"^remote\..*\.url$"])
+    if rc != 0 or not out.strip():
+        return []
+    origin_slugs: List[str] = []
+    other_slugs: List[str] = []
+    for line in out.splitlines():
+        parts = line.strip().split(None, 1)
+        if len(parts) != 2:
+            continue
+        key, remote_url = parts
+        slug = extract_github_slug_from_url(remote_url)
+        if not slug:
+            continue
+        if key.lower() == "remote.origin.url":
+            origin_slugs.append(slug)
+        else:
+            other_slugs.append(slug)
+    return origin_slugs + other_slugs
+
+
+def build_local_github_index(target_dir: Optional[str] = None) -> Tuple[Dict[str, str], Dict[str, str]]:
+    """Map normalized 'owner/repo' slugs to managed board paths and local-only cloned paths."""
+    with STATE_LOCK:
+        state = load_state_unlocked()
+        managed_paths = [os.path.realpath(e["path"]) for e in state["repos"] if e.get("path")]
+        scan_dirs = list(state.get("scanDirs") or [])
+
+    managed_by_slug: Dict[str, str] = {}
+    managed_set = set()
+    for rp in managed_paths:
+        if not os.path.isdir(rp):
+            continue
+        managed_set.add(rp)
+        for slug in _read_repo_github_slugs(rp):
+            managed_by_slug.setdefault(slug, rp)
+
+    roots = _local_scan_roots(target_dir)
+    for sd in scan_dirs:
+        if sd and os.path.isdir(sd):
+            real_sd = os.path.realpath(sd)
+            if real_sd not in roots:
+                roots.append(real_sd)
+
+    local_by_slug: Dict[str, str] = {}
+    seen_local = set()
+    for root in roots:
+        for rp in scan_git_repos(root, max_depth=3):
+            real_rp = os.path.realpath(rp)
+            if real_rp in managed_set or real_rp in seen_local:
+                continue
+            seen_local.add(real_rp)
+            for slug in _read_repo_github_slugs(real_rp):
+                if slug not in managed_by_slug:
+                    local_by_slug.setdefault(slug, real_rp)
+
+    return managed_by_slug, local_by_slug
+
+
+def _github_api_get(
+    api_path: str,
+    token: str = "",
+    gh_bin: Optional[str] = None,
+) -> Tuple[int, Any, str]:
+    """Query GitHub REST API via token HTTP, gh CLI, or anonymous HTTP."""
+    if gh_bin and not token:
+        try:
+            proc = subprocess.run(
+                [gh_bin, "api", "-H", "Accept: application/vnd.github+json", api_path],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=GITHUB_TIMEOUT_SECONDS,
+                shell=False,
+                **_subprocess_kwargs(),
+            )
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            return 500, None, f"调用 gh CLI 失败: {exc}"
+
+        if proc.returncode == 0:
+            try:
+                return 200, json.loads(proc.stdout or "null"), ""
+            except json.JSONDecodeError as exc:
+                return 500, None, f"解析 gh 返回数据失败: {exc}"
+
+        err_msg = (proc.stderr or proc.stdout or "").strip()
+        lower_err = err_msg.lower()
+        if "404" in lower_err or "not found" in lower_err:
+            return 404, None, "未找到指定的 GitHub 用户或组织"
+        if "401" in lower_err or "auth" in lower_err or "login" in lower_err:
+            return 401, None, err_msg or "gh 登录态无效或未授权"
+        if "rate limit" in lower_err or "403" in lower_err:
+            return 403, None, err_msg or "GitHub API 访问受限或超出速率限制"
+        return 400, None, err_msg or "gh api 请求失败"
+
+    url = f"https://api.github.com{api_path}"
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "EasyGit-Sidecar/1.2",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+
+    req = urllib.request.Request(url, headers=headers, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=GITHUB_TIMEOUT_SECONDS) as resp:
+            raw = resp.read().decode("utf-8", errors="replace")
+            return resp.status, json.loads(raw or "null"), ""
+    except urllib.error.HTTPError as exc:
+        raw_err = ""
+        try:
+            raw_err = exc.read().decode("utf-8", errors="replace")
+            err_json = json.loads(raw_err)
+            api_msg = str(err_json.get("message") or "").strip()
+        except Exception:
+            api_msg = raw_err.strip()
+        if exc.code == 401:
+            return 401, None, "GitHub Token 无效或已过期"
+        if exc.code == 404:
+            return 404, None, "未找到指定的 GitHub 用户或组织"
+        if exc.code in (403, 429):
+            rem = exc.headers.get("X-RateLimit-Remaining") if exc.headers else None
+            if rem == "0" or "rate limit" in api_msg.lower():
+                return exc.code, None, "GitHub API 请求次数已达上限，请配置 Token 或先使用 gh auth login 登录"
+            return exc.code, None, api_msg or "GitHub API 拒绝访问（权限不足）"
+        return exc.code, None, api_msg or f"GitHub API 错误 ({exc.code})"
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        return 503, None, f"无法连接 GitHub API: {exc}"
+    except json.JSONDecodeError as exc:
+        return 500, None, f"解析 GitHub API 响应失败: {exc}"
+
+
+def _normalize_github_repo(
+    item: Dict[str, Any],
+    managed_by_slug: Dict[str, str],
+    local_by_slug: Dict[str, str],
+    target_parent: str,
+) -> Dict[str, Any]:
+    full_name = str(item.get("full_name") or "").strip()
+    name = str(item.get("name") or "").strip()
+    if not name and "/" in full_name:
+        name = full_name.rsplit("/", 1)[-1]
+    slug = full_name.lower() if full_name else ""
+
+    if slug and slug in managed_by_slug:
+        local_status = "managed"
+        local_path: Optional[str] = managed_by_slug[slug]
+    elif slug and slug in local_by_slug:
+        local_status = "cloned"
+        local_path = local_by_slug[slug]
+    else:
+        local_status = "remote"
+        local_path = None
+
+    dest_exists = False
+    if local_status == "remote" and target_parent and name:
+        dest_exists = os.path.exists(os.path.join(target_parent, name))
+
+    return {
+        "name": name,
+        "fullName": full_name or name,
+        "description": str(item.get("description") or "").strip(),
+        "private": bool(item.get("private", False)),
+        "fork": bool(item.get("fork", False)),
+        "archived": bool(item.get("archived", False)),
+        "language": item.get("language") or "",
+        "defaultBranch": item.get("default_branch") or "main",
+        "pushedAt": item.get("pushed_at") or item.get("updated_at") or "",
+        "stars": int(item.get("stargazers_count") or 0),
+        "htmlUrl": str(item.get("html_url") or ""),
+        "cloneUrl": str(item.get("clone_url") or ""),
+        "sshUrl": str(item.get("ssh_url") or ""),
+        "localStatus": local_status,
+        "localPath": local_path,
+        "targetExists": dest_exists,
+    }
+
+
+def scan_github_repos(
+    owner: str = "",
+    token: str = "",
+    target_dir: str = "",
+    limit: int = 100,
+) -> Dict[str, Any]:
+    clean_owner = owner.strip()
+    clean_token = token.strip()
+    if clean_owner and not GITHUB_OWNER_RE.match(clean_owner):
+        raise ValueError("GitHub 用户名或组织名格式不合法")
+
+    clamped_limit = max(1, min(int(limit or 100), 100))
+    target_parent = (
+        os.path.realpath(os.path.expanduser(target_dir.strip()))
+        if target_dir.strip()
+        else default_clone_parent()
+    )
+
+    gh_bin = find_gh_executable()
+    gh_installed = bool(gh_bin)
+    gh_authenticated = False
+    auth_mode = "none"
+    viewer = ""
+    active_gh: Optional[str] = None
+
+    if clean_token:
+        status, user_data, err = _github_api_get("/user", token=clean_token)
+        if status != 200 or not isinstance(user_data, dict):
+            raise ValueError(err or "GitHub Token 验证失败")
+        viewer = str(user_data.get("login") or "").strip()
+        auth_mode = "token"
+    elif gh_bin:
+        status, user_data, _ = _github_api_get("/user", gh_bin=gh_bin)
+        if status == 200 and isinstance(user_data, dict) and user_data.get("login"):
+            viewer = str(user_data["login"]).strip()
+            auth_mode = "gh"
+            gh_authenticated = True
+            active_gh = gh_bin
+
+    if auth_mode == "none":
+        if not clean_owner:
+            return {
+                "ok": True,
+                "authMode": "none",
+                "needsInput": True,
+                "ghInstalled": gh_installed,
+                "ghAuthenticated": False,
+                "viewer": "",
+                "owner": "",
+                "defaultCloneDir": target_parent,
+                "repos": [],
+                "hint": "未检测到已登录的 gh CLI，请输入 GitHub 用户名/组织名扫描公开仓库，或填入临时 Token。",
+            }
+        auth_mode = "public"
+
+    if not clean_owner:
+        api_path = (
+            f"/user/repos?per_page={clamped_limit}&sort=updated"
+            "&affiliation=owner,collaborator,organization_member"
+        )
+        effective_owner = viewer
+    else:
+        effective_owner = clean_owner
+        st_owner, owner_info, err_owner = _github_api_get(
+            f"/users/{clean_owner}",
+            token=clean_token,
+            gh_bin=active_gh,
+        )
+        if st_owner != 200 or not isinstance(owner_info, dict):
+            raise ValueError(err_owner or f"未找到 GitHub 用户或组织: {clean_owner}")
+        owner_type = str(owner_info.get("type") or "")
+        if owner_type == "Organization":
+            org_type_param = "public" if auth_mode == "public" else "all"
+            api_path = f"/orgs/{clean_owner}/repos?per_page={clamped_limit}&sort=updated&type={org_type_param}"
+        elif viewer and clean_owner.lower() == viewer.lower():
+            api_path = f"/user/repos?per_page={clamped_limit}&sort=updated&affiliation=owner"
+        else:
+            api_path = f"/users/{clean_owner}/repos?per_page={clamped_limit}&sort=updated&type=owner"
+
+    st_repos, raw_repos, err_repos = _github_api_get(
+        api_path,
+        token=clean_token,
+        gh_bin=active_gh,
+    )
+    if st_repos != 200 or not isinstance(raw_repos, list):
+        raise ValueError(err_repos or "获取 GitHub 仓库列表失败")
+
+    managed_by_slug, local_by_slug = build_local_github_index(target_parent)
+    normalized = [
+        _normalize_github_repo(item, managed_by_slug, local_by_slug, target_parent)
+        for item in raw_repos
+        if isinstance(item, dict)
+    ]
+    normalized.sort(key=lambda r: r.get("pushedAt") or "", reverse=True)
+
+    return {
+        "ok": True,
+        "authMode": auth_mode,
+        "needsInput": False,
+        "ghInstalled": gh_installed,
+        "ghAuthenticated": gh_authenticated,
+        "viewer": viewer,
+        "owner": effective_owner,
+        "defaultCloneDir": target_parent,
+        "repos": normalized,
+    }
 
 
 def call_ls_json(
@@ -1716,6 +2070,26 @@ class RepoBoardHandler(BaseHTTPRequestHandler):
                     "defaultCloneDir": default_clone_parent(),
                 },
             )
+            return
+
+        if pathname == "/api/repos/github-scan":
+            owner = str(body.get("owner") or "").strip()
+            gh_token = str(body.get("token") or "").strip()
+            target_dir = str(body.get("targetDir") or "").strip()
+            try:
+                limit = int(body.get("limit", 100))
+            except (TypeError, ValueError):
+                limit = 100
+            try:
+                payload = scan_github_repos(
+                    owner=owner,
+                    token=gh_token,
+                    target_dir=target_dir,
+                    limit=limit,
+                )
+                self._send_json(200, payload)
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
             return
 
         if pathname == "/api/repos/import-batch":
