@@ -21,6 +21,8 @@
 
 ---
 
+![EasyGit for Antigravity project banner](./docs/images/easygit-banner.png)
+
 <a name="screenshots"></a>
 
 ## Screenshots
